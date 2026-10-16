@@ -8,7 +8,7 @@
  *    - desenha o que estiver em EstadoVisual (um "retrato" do jogo);
  *    - avisa o que o jogador clicou (preparar / adicionar / remover).
  *
- *  Tudo abaixo e IMPLEMENTADO PELO GRUPO (ver ponte_stub.c, que traz so
+ *  Tudo abaixo e IMPLEMENTADO PELO GRUPO (ver jogo.c, que traz so
  *  esqueletos com TODO). E la que entram o codigo das aulas, a logica de
  *  turnos/paciencia/validade e a contagem das metricas.
  * ========================================================================== */

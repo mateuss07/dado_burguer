@@ -1,0 +1,20 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "Win32 (w64devkit)",
+            "compilerPath": "C:/w64devkit/bin/gcc.exe",
+            "cStandard": "c99",
+            "intelliSenseMode": "windows-gcc-x64",
+            "includePath": [
+                "${workspaceFolder}/codigo",
+                "${workspaceFolder}/codigo/archive",
+                "${workspaceFolder}/codigo/estruturas",
+                "${workspaceFolder}/codigo/interface",
+                "${workspaceFolder}/codigo/jogo",
+                "${workspaceFolder}/codigo/medicao",
+                "${workspaceFolder}/raylib-6.0_win64_mingw-w64/include"
+            ]
+        }
+    ]
+}

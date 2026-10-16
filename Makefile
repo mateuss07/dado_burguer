@@ -1,42 +1,44 @@
-# Dado Burger - compilacao com raylib
-# Uso:  make        (gera ./dado_burger)
-#       make run    (roda com dados/pedidos.txt e dados/historico.txt)
+# Dado Burger - Makefile
+#   make        compila  -> jogo.exe (Windows) ou ./jogo (Linux/macOS)
+#   make run    compila e executa (usa dados/pedidos.txt e dados/historico.txt)
+#   make clean  apaga o executavel e o medicoes.log
 #
-# Os #include dos modulos nao usam caminho; o -I abaixo resolve todos.
-# Quando o grupo tiver as estruturas prontas, coloque avl.c hash.c heap.c
-# pilha.c fila.c lista.c (e timer.c) em src/estruturas/ -- o wildcard pega.
-# Troque src/jogo/ponte_stub.c pelo seu jogo.c.
+# Compila AUTOMATICAMENTE todo .c dentro de codigo/ e subpastas:
+# para adicionar um modulo novo, basta criar o .c/.h numa dessas pastas.
 
-CC      = gcc
-INC     = -Isrc -Isrc/estruturas -Isrc/jogo -Isrc/io -Isrc/medicao -Isrc/ui
-CFLAGS  = -Wall -std=c99 -O2 $(INC)
-SRC     = src/main.c \
-          src/io/arquivos.c \
-          src/jogo/ingredientes.c \
-          src/jogo/ponte_stub.c \
-          src/medicao/relatorio.c \
-          src/ui/ui.c \
-          $(wildcard src/estruturas/*.c)
-OUT     = dado_burger
+SRC_DIRS := codigo codigo/archive codigo/estruturas codigo/interface \
+            codigo/jogo codigo/medicao
+SRC      := $(foreach d,$(SRC_DIRS),$(wildcard $(d)/*.c))
+HDR      := $(foreach d,$(SRC_DIRS),$(wildcard $(d)/*.h))
+INC      := $(addprefix -I,$(SRC_DIRS))
 
-UNAME := $(shell uname -s)
-ifeq ($(UNAME),Linux)
-  LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-endif
-ifeq ($(UNAME),Darwin)
-  LIBS = -lraylib -framework IOKit -framework Cocoa -framework OpenGL
-endif
-ifneq (,$(findstring MINGW,$(UNAME)))
-  LIBS = -lraylib -lopengl32 -lgdi32 -lwinmm
+CC       = gcc
+CFLAGS   = -Wall -std=c99 -g $(INC)
+
+ifeq ($(OS),Windows_NT)
+  RAYLIB  = raylib-6.0_win64_mingw-w64
+  OUT     = jogo.exe
+  CFLAGS += -I$(RAYLIB)/include
+  LDFLAGS = -L$(RAYLIB)/lib
+  LIBS    = -lraylib -lopengl32 -lgdi32 -lwinmm
+else
+  OUT     = jogo
+  LIBS    = -lraylib -lm
+  ifeq ($(shell uname -s),Linux)
+    LIBS += -lGL -lpthread -ldl -lrt -lX11
+  endif
+  ifeq ($(shell uname -s),Darwin)
+    LIBS  = -lraylib -framework IOKit -framework Cocoa -framework OpenGL
+  endif
 endif
 
-$(OUT): $(SRC)
-	$(CC) $(CFLAGS) -o $(OUT) $(SRC) $(LIBS)
+$(OUT): $(SRC) $(HDR)
+	$(CC) $(CFLAGS) -o $(OUT) $(SRC) $(LDFLAGS) $(LIBS)
 
 run: $(OUT)
-	./$(OUT) dados/pedidos.txt dados/historico.txt
+	./$(OUT)
 
 clean:
-	rm -f $(OUT) medicoes.log
+	rm -f jogo.exe jogo medicoes.log
 
 .PHONY: run clean
