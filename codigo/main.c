@@ -3,7 +3,7 @@
 #include <time.h>
 #include "arquivos.h"
 #include "metricas.h"
-#include "relatorio.h"
+#include "relatorio.h
 #include "ponte.h"
 #include "ui.h"
 
