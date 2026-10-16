@@ -5,11 +5,21 @@
             "label": "C/C++: gcc.exe build active file",
             "command": "C:\\w64devkit\\bin\\gcc.exe",
             "args": [
-                "-fdiagnostics-color=always",
-                "-g",
-                "${file}",
+               "-g",
+                "codigo/main.c",
+                "codigo/interface/ui.c",
+                "codigo/jogo/ingredientes.c",
+                "codigo/jogo/ponte_stub.c",
+                "codigo/medicao/relatorio.c",
+                "codigo/archive/arquivos.c",
                 "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+                "${workspaceFolder}/jogo.exe",
+                "-I${workspaceFolder}/raylib-6.0_win64_mingw-w64/include",
+                "-L${workspaceFolder}/raylib-6.0_win64_mingw-w64/lib",
+                "-lraylib",
+                "-lopengl32",
+                "-lgdi32",
+                "-lwinmm"
             ],
             "options": {
                 "cwd": "${fileDirname}"
