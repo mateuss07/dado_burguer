@@ -1,6 +1,9 @@
 /* ============================================================
    Estrutura do nó: igual ao NodoArv da Abp, mas com 'altura'.
    ============================================================ */
+#include <stdlib.h>
+#include "ponte.h"
+
 typedef struct str_NodoAvl NodoAvl;
 
 struct str_NodoAvl {

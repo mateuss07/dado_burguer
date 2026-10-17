@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ponte.h"
+#include "listaCont.h"
 /* TODO(grupo): #include "abp.h", "filaEnc.h", "pilhaEnc.h", "listaEnc.h",
  *              "hash.h", "heap.h", "listaCont.h", "ordenacao.h", "timer.h" */
 
