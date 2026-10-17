@@ -85,6 +85,22 @@ static Color clarear(Color c, int d)
     return c;
 }
 
+static Font g_fonte;   /* fonte do jogo, carregada em ui_executar */
+
+static void desenha_texto(const char *t, int x, int y, int tam, Color c)
+{
+    DrawTextEx(g_fonte, t, (Vector2){ (float)x, (float)y }, (float)tam, 1, c);
+}
+
+static int mede_texto(const char *t, int tam)
+{
+    return (int)MeasureTextEx(g_fonte, t, (float)tam, 1).x;
+}
+
+// Todos os DrawText/MeasureText abaixo passam a usar a fonte
+#define DrawText    desenha_texto
+#define MeasureText mede_texto
+
 static void texto_centro(const char *t, int cx, int y, int tam, Color c)
 {
     DrawText(t, cx - MeasureText(t, tam) / 2, y, tam, c);
@@ -117,38 +133,137 @@ static Color cor_texto_sobre(Color c)
     return lum < 140 ? WHITE : COR_TEXTO;
 }
 
+
+
+/* ---------------- Assets (sprites) ---------------- */
+#define NUM_SPRITES_CLIENTE 5          /* quantos rostos diferentes voce tem */
+
+static Texture2D g_tex_cliente[NUM_SPRITES_CLIENTE];
+static Texture2D g_tex_ing[NUM_ING];   /* na ordem do enum Ingrediente      */
+static Texture2D g_tex_pao_baixo;
+
+/* Nome do arquivo de cada ingrediente, na MESMA ordem do enum (ingredientes.h) */
+static const char *ARQ_ING[NUM_ING] = {
+    "pao_cima", "ketchup", "mostarda", "picles", "alface", "queijo_suico",
+    "queijo_cheddar", "cebola", "tomate", "carne", "ovo", "bacon"
+};
+
+/* Carrega um PNG. Se o arquivo nao existir, devolve textura vazia (id 0) e o
+ * jogo continua usando o desenho antigo daquele item. */
+static Texture2D carregar_sprite(const char *caminho)
+{
+    Texture2D t = { 0 };
+    if (FileExists(caminho)) {
+        t = LoadTexture(caminho);
+        SetTextureFilter(t, TEXTURE_FILTER_BILINEAR);
+    }
+    return t;
+}
+
+static void carregar_assets(void)
+{
+    int i;
+    for (i = 0; i < NUM_SPRITES_CLIENTE; i++)
+        g_tex_cliente[i] = carregar_sprite(
+            TextFormat("assets/sprites/clientes/cliente%d.png", i + 1));
+    for (i = 0; i < NUM_ING; i++)
+        g_tex_ing[i] = carregar_sprite(
+            TextFormat("assets/sprites/ingredientes/%s.png", ARQ_ING[i]));
+    g_tex_pao_baixo = carregar_sprite("assets/sprites/ingredientes/pao_baixo.png");
+}
+
+static void descarregar_assets(void)
+{
+    int i;
+    for (i = 0; i < NUM_SPRITES_CLIENTE; i++)
+        if (g_tex_cliente[i].id != 0) UnloadTexture(g_tex_cliente[i]);
+    for (i = 0; i < NUM_ING; i++)
+        if (g_tex_ing[i].id != 0) UnloadTexture(g_tex_ing[i]);
+    if (g_tex_pao_baixo.id != 0) UnloadTexture(g_tex_pao_baixo);
+}
+
+/* Uma camada do hamburguer: sprite (esticado no retangulo) se existir,
+ * senao o retangulo colorido com o nome, como antes. */
+static void desenha_camada(Texture2D t, int x, int y, int w, int h,
+                           Color c, const char *nome, int tam)
+{
+    if (t.id != 0) {
+        DrawTexturePro(t, (Rectangle){ 0, 0, (float)t.width, (float)t.height },
+                       (Rectangle){ (float)x, (float)y, (float)w, (float)h },
+                       (Vector2){ 0, 0 }, 0.0f, WHITE);
+    } else {
+        DrawRectangleRounded((Rectangle){ (float)x, (float)y, (float)w, (float)h },
+                             0.4f, 6, c);
+        texto_centro(nome, x + w / 2, y + (h - tam) / 2, tam, cor_texto_sobre(c));
+    }
+}
+
+
+
+
 /* Desenha uma pilha de camadas (simbolos de baixo p/ cima) sobre um prato.
  * O pao de baixo e sempre desenhado. */
+#define SOBREPOSICAO    0.55f
+#define LARG_REF_SPRITE 120.0f   /* largura "normal" dos seus sprites (px)      */
+#define ALT_FALLBACK    36.0f    /* altura da camada SEM sprite (retangulo)     */
+
+/* Textura da camada k (0 = pao de baixo; 1.. = camadas[k-1]); id 0 = sem sprite */
+static Texture2D textura_camada(const char *camadas, int k)
+{
+    int ing;
+    if (k == 0) return g_tex_pao_baixo;
+    ing = ing_de_simbolo(camadas[k - 1]);
+    if (ing >= 0) return g_tex_ing[ing];
+    return (Texture2D){ 0 };
+}
+
 static void desenha_pilha(int cx, int base_y, const char *camadas,
                           int largura, int h_max, int altura_max)
 {
-    int n = (int)strlen(camadas);
-    int total = n + 1;
-    int h = h_max;
-    int x = cx - largura / 2;
-    int y, i, tam;
+    int total = (int)strlen(camadas) + 1;      /* camadas + pao de baixo */
+    float soma = 0.0f, s, by;
+    int k, tam;
 
-    if (total * h > altura_max) h = altura_max / total;
-    if (h < 10) h = 10;
-    tam = h - 8;
-    if (tam > 15) tam = 15;
+    (void)h_max;                               /* nao e mais usado */
+
+    /* 1) altura total na escala 1, para achar a escala que cabe */
+    for (k = 0; k < total; k++) {
+        Texture2D t = textura_camada(camadas, k);
+        float hn = (t.id != 0) ? (float)t.height : ALT_FALLBACK;
+        soma += (k < total - 1) ? hn * SOBREPOSICAO : hn;
+    }
+    s = (float)largura / LARG_REF_SPRITE;
+    if (soma * s > (float)altura_max) s = (float)altura_max / soma;
+
+    tam = (int)(ALT_FALLBACK * s) - 8;         /* tamanho do texto do retangulo */
     if (tam < 8) tam = 8;
+    if (tam > 15) tam = 15;
 
     DrawEllipse(cx, base_y + 8, largura * 0.62f, 11, COR_PRATO);
 
-    y = base_y - h;
-    DrawRectangleRounded((Rectangle){(float)x, (float)y, (float)largura, (float)h - 2},
-                         0.4f, 6, COR_ING[ING_PAO_CIMA]);
-    texto_centro("Pão (de baixo)", cx, y + (h - 2 - tam) / 2, tam, COR_TEXTO);
+    /* 2) de baixo para cima: as de cima cobrem a base das de baixo */
+    by = (float)base_y;
+    for (k = 0; k < total; k++) {
+        Texture2D t = textura_camada(camadas, k);
+        int ing = (k == 0) ? (int)ING_PAO_CIMA : ing_de_simbolo(camadas[k - 1]);
+        float hn;
 
-    for (i = 0; i < n; i++) {
-        int ing = ing_de_simbolo(camadas[i]);
-        Color c = ing >= 0 ? COR_ING[ing] : MAGENTA;
-        const char *nm = ing >= 0 ? ing_nome((Ingrediente)ing) : "?";
-        y -= h;
-        DrawRectangleRounded((Rectangle){(float)x, (float)y, (float)largura, (float)h - 2},
-                             0.4f, 6, c);
-        texto_centro(nm, cx, y + (h - 2 - tam) / 2, tam, cor_texto_sobre(c));
+        if (t.id != 0) {
+            float w = (float)t.width * s, h = (float)t.height * s;
+            DrawTexturePro(t, (Rectangle){ 0, 0, (float)t.width, (float)t.height },
+                           (Rectangle){ (float)cx - w / 2, by - h, w, h },
+                           (Vector2){ 0, 0 }, 0.0f, WHITE);
+            hn = (float)t.height;
+        } else {                               /* sem sprite: retangulo antigo */
+            int h = (int)(ALT_FALLBACK * s);
+            desenha_camada(t, cx - largura / 2, (int)by - h, largura, h - 2,
+                           ing >= 0 ? COR_ING[ing] : MAGENTA,
+                           k == 0 ? "Pão (de baixo)"
+                                  : (ing >= 0 ? ing_nome((Ingrediente)ing) : "?"),
+                           tam);
+            hn = ALT_FALLBACK;
+        }
+        by -= hn * s * SOBREPOSICAO;
     }
 }
 
@@ -168,11 +283,20 @@ static void barra_paciencia(int x, int y, int w, int h, int atual, int maxima)
 
 static void desenha_cliente(int cx, int cy, int raio, int estilo, int destaque)
 {
-    DrawCircle(cx, cy, (float)raio, PELE[estilo % 5]);
+    Texture2D t = g_tex_cliente[estilo % NUM_SPRITES_CLIENTE];
+
+    if (t.id != 0) {
+        DrawTexturePro(t, (Rectangle){ 0, 0, (float)t.width, (float)t.height },
+                       (Rectangle){ (float)(cx - raio), (float)(cy - raio),
+                                    (float)(2 * raio), (float)(2 * raio) },
+                       (Vector2){ 0, 0 }, 0.0f, WHITE);
+    } else {                                   /* sem sprite: rosto antigo */
+        DrawCircle(cx, cy, (float)raio, PELE[estilo % 5]);
+        DrawCircle(cx - raio / 3, cy - raio / 6, 2, COR_TEXTO);
+        DrawCircle(cx + raio / 3, cy - raio / 6, 2, COR_TEXTO);
+        DrawRectangle(cx - raio / 3, cy + raio / 3, (2 * raio) / 3, 2, COR_TEXTO);
+    }
     if (destaque) DrawCircleLines(cx, cy, (float)raio + 2, COR_TOPO);
-    DrawCircle(cx - raio / 3, cy - raio / 6, 2, COR_TEXTO);
-    DrawCircle(cx + raio / 3, cy - raio / 6, 2, COR_TEXTO);
-    DrawRectangle(cx - raio / 3, cy + raio / 3, (2 * raio) / 3, 2, COR_TEXTO);
 }
 
 static void barra_titulo(const char *titulo)
@@ -188,8 +312,7 @@ static void tela_menu(void)
     int cx = LARG / 2;
     Rectangle r = {(float)cx - 160, 250, 320, 62};
 
-    texto_centro("DADO BURGER", cx, 80, 76, COR_TOPO);
-    texto_centro("Você é o mais novo funcionário. Boa sorte!", cx, 168, 22, COR_TEXTO);
+    texto_centro("DADO BURGER", cx, 90, 76, COR_TOPO);
     desenha_pilha(210, 600, "nkmpsaz", 240, 34, 420);
 
     if (botao(r, "Novo jogo (N)", 26, 1, COR_BOTAO) || IsKeyPressed(KEY_N)) {
@@ -432,8 +555,6 @@ static void desenha_jogo(const EstadoVisual *e, AcaoUI *acao)
 
     /* Mensagem e dicas */
     if (msg[0]) DrawText(msg, 20, 650, 20, COR_TOPO);
-    DrawText("Letra = adicionar  |  Shift + letra = preparar  |  Backspace = remover do topo",
-             20, 690, 15, GRAY);
 }
 
 static void encerrar_partida(void)
@@ -613,9 +734,19 @@ static void tela_historico(void)
 
 /* ---------------- Laco principal ---------------- */
 
-int ui_executar(void)
+int ui_executar()
 {
     InitWindow(LARG, ALT, "Dado Burger");
+
+    /* ASCII + Latin-1 (cobre á é í ó ú â ê ô ã õ ç) */
+    int cps[191];
+    int ncps = 0;
+    for (int c = 32; c <= 126; c++)  cps[ncps++] = c;
+    for (int c = 160; c <= 255; c++) cps[ncps++] = c;
+    g_fonte = LoadFontEx("assets/fontes/waffles.ttf", 32, cps, ncps);
+    SetTextureFilter(g_fonte.texture, TEXTURE_FILTER_BILINEAR);
+    carregar_assets();
+
     SetExitKey(KEY_NULL);          /* ESC nao fecha a janela; usamos para voltar */
     SetTargetFPS(60);
 
@@ -632,6 +763,8 @@ int ui_executar(void)
         }
         EndDrawing();
     }
+    UnloadFont(g_fonte);
+    descarregar_assets();
     CloseWindow();
     return 0;
 }

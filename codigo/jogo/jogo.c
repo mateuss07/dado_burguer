@@ -43,58 +43,34 @@
 
 static int demo_pedindo_desistencia = 0;   /* so da demonstracao: pode apagar */
 
-/* ==========================================================================
- *  [1] CARGA DOS PEDIDOS  (chamada por main, ANTES do menu)
- *      Estrutura: AVL.  Inserir os n pedidos de v[] (codigo + receita).
- *      Cronometrar so as insercoes (timer).
- *      Preencher: g_met.avl_nos, avl_altura, avl_rotacoes, avl_tempo_carga
- *      Dica de projeto: cada receita vira uma lista encadeada (4.4).
- * ========================================================================== */
+
 int jogo_carregar_pedidos(const PedidoLido *v, size_t n)
 {
     (void)v; (void)n;
-    /* TODO(grupo) */
+    
     return 1;
 }
 
-/* ==========================================================================
- *  [2] CARGA DO HISTORICO  (chamada por main, ANTES do menu)
- *      Estrutura: lista contigua alocada dinamicamente (listaCont.c).
- *      Copiar as n entradas (nome + pontos) de v[].
- *      Preencher: g_met.hist_entradas  (tamanho da SUA lista)
- * ========================================================================== */
+
 int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 {
     (void)v;
+    ListaContDin *l = listaCont_criar();
+    
     /* TODO(grupo): copiar para a lista contigua dinamica */
     g_met.hist_entradas = (long)n;   /* TODO: usar o tamanho da SUA lista */
     return 1;
 }
 
-/* ==========================================================================
- *  [3] INICIAR PARTIDA  (botao "Novo jogo")
- *      - Montar a FILA com NUM_CLIENTES clientes, cada um com um codigo de
- *        pedido sorteado (rand() % ...) e buscado: HASH primeiro (hit),
- *        se nao achar -> AVL (miss) e insere na hash.
- *      - Criar a PILHA vazia, os 3 HEAPS vazios (carne, ovo, bacon),
- *        zerar turno, paciencia e os contadores da partida.
- *      Retorna 1 em sucesso.
- * ========================================================================== */
-int jogo_iniciar_partida(void)
+
+int jogo_iniciar_partida()
 {
     demo_pedindo_desistencia = 0;
     /* TODO(grupo) */
     return 1;
 }
 
-/* ==========================================================================
- *  [4] RETRATO DO JOGO  (chamada a CADA QUADRO; nao gasta turno)
- *      Preencher *e a partir das suas estruturas: turno, pontuacao,
- *      paciencia do cliente da frente, codigo e receita do pedido,
- *      "montado" (pilha de baixo para cima), estoque[] e validade_topo[]
- *      (tamanho/topo de cada heap). Ver os campos em ponte.h.
- *      Quando a situacao vira VITORIA/DERROTA, a interface chama [8].
- * ========================================================================== */
+
 void jogo_estado(EstadoVisual *e)
 {
     int i;
@@ -128,76 +104,40 @@ static ResultadoAcao todo(const char *txt)    /* so para os TODOs: pode apagar *
     return r;
 }
 
-/* ==========================================================================
- *  [5] PREPARAR INGREDIENTE  (gasta 1 turno se r.ok == 1)
- *      Estrutura: HEAP MINIMO (um por perecivel: carne, ovo, bacon),
- *      prioridade = turno de vencimento = turno de preparo + validade.
- *      Perenes (queijos, cebola, tomate): so incrementam o estoque.
- *      Lembrar: no inicio de CADA turno descartar do topo dos heaps o que
- *      venceu (vencimento <= turno atual).
- * ========================================================================== */
+
 ResultadoAcao jogo_preparar(Ingrediente ing)
 {
     (void)ing;
     return todo("TODO(grupo): implementar jogo_preparar (heap / estoque)");
 }
 
-/* ==========================================================================
- *  [6] ADICIONAR AO HAMBURGUER  (gasta 1 turno se r.ok == 1)
- *      Estrutura: PILHA (empilha). Perecivel: retira o topo do heap.
- *      ING_PAO_CIMA fecha o hamburguer: comparar a pilha (de baixo para
- *      cima) com a LISTA ENCADEADA da receita; se igual, cliente atendido
- *      (desenfileira, proximo cliente, pontuacao++). Nao empilhar nada
- *      depois do pao de cima. Se acabar a fila: PARTIDA_VITORIA.
- * ========================================================================== */
+
 ResultadoAcao jogo_adicionar(Ingrediente ing)
 {
     (void)ing;
     return todo("TODO(grupo): implementar jogo_adicionar (pilha)");
 }
 
-/* ==========================================================================
- *  [7] REMOVER O TOPO DO HAMBURGUER  (gasta 1 turno se r.ok == 1)
- *      Estrutura: PILHA (desempilha). O ingrediente removido e descartado
- *      (nao volta ao estoque).
- * ========================================================================== */
-ResultadoAcao jogo_remover_topo(void)
+
+ResultadoAcao jogo_remover_topo()
 {
     return todo("TODO(grupo): implementar jogo_remover_topo (pilha)");
 }
 
 /* Saida voluntaria (ja funciona com a demo; ajuste ao seu estado real). */
-void jogo_desistir(void)
+void jogo_desistir()
 {
     demo_pedindo_desistencia = 1;
 }
 
-/* ==========================================================================
- *  [8] ENCERRAR PARTIDA  (chamada UMA vez: vitoria, derrota ou desistencia)
- *      - Acrescentar (nome, pontuacao) ao FIM da lista contigua e gravar
- *        no arquivo:  historico_anexar(g_caminho_historico, nome, pontuacao)
- *        (nao apague as partidas anteriores).
- *      - Preencher as metricas da partida em g_met:
- *          avl_buscas, avl_comparacoes, avl_tempo_buscas,
- *          hash_m, hash_n, hash_hits, hash_misses, hash_colisoes
- *        (acumule durante a partida; aqui so deposita os totais).
- * ========================================================================== */
+
 void jogo_encerrar_partida(const char *nome, int pontuacao)
 {
     (void)nome; (void)pontuacao;
     /* TODO(grupo) */
 }
 
-/* ==========================================================================
- *  [9] HISTORICO ORDENADO  (tela "Historico")
- *      historico_ordenar: copiar a lista contigua (a original e o arquivo
- *        NAO mudam), ordenar a copia (ORD_ALFABETICA ou ORD_PONTUACAO,
- *        decrescente) e cronometrar so o algoritmo (a copia fica de fora).
- *        Preencher g_met.ord_algoritmo, ord_tamanho, ord_valida[modo],
- *        ord_tempo[modo].  Retorna 1 em sucesso.
- *      historico_tamanho / historico_obter: acesso por indice a COPIA
- *        ordenada (a interface usa para desenhar a lista).
- * ========================================================================== */
+
 int historico_ordenar(ModoOrdenacao modo)
 {
     (void)modo;
@@ -205,7 +145,7 @@ int historico_ordenar(ModoOrdenacao modo)
     return 0;
 }
 
-int historico_tamanho(void)
+int historico_tamanho()
 {
     return 0;   /* TODO(grupo) */
 }
@@ -216,12 +156,8 @@ int historico_obter(int i, char *nome, size_t cap, int *pontos)
     return 0;   /* TODO(grupo) */
 }
 
-/* ==========================================================================
- *  [10] LIBERAR TUDO  (chamada antes de sair)
- *       free/destruir: AVL, lista contigua, copia ordenada, fila, pilha,
- *       heaps, hash...
- * ========================================================================== */
-void jogo_liberar(void)
+
+void jogo_liberar()
 {
     /* TODO(grupo) */
 }
