@@ -1,7 +1,7 @@
 #ifndef ARQUIVOS_H
 #define ARQUIVOS_H
-
 #include <stddef.h>
+
 
 #define MAX_RECEITA 15   /* o enunciado fala em 5 a 7; folga para seguranca */
 #define MAX_NOME    31
