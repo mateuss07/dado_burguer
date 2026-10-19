@@ -55,6 +55,7 @@ int main(int argc, char *argv[])
     hist = historico_ler(arq_historico, &nh);
     if (!hist) { free(pedidos); return 1; }
 
+    /*
     if (!jogo_carregar_pedidos(pedidos, np) ||
         !jogo_carregar_historico(hist, nh)) {
         fprintf(stderr, "Erro na carga inicial.\n");
@@ -62,6 +63,8 @@ int main(int argc, char *argv[])
         jogo_liberar();
         return 1;
     }
+    */
+
     free(pedidos);   /* a ponte ja copiou o que precisava */
     free(hist);
 

@@ -203,7 +203,7 @@ static void desenha_camada(Texture2D t, int x, int y, int w, int h,
 
 /* Desenha uma pilha de camadas (simbolos de baixo p/ cima) sobre um prato.
  * O pao de baixo e sempre desenhado. */
-#define SOBREPOSICAO    0.40f
+#define SOBREPOSICAO    0.35f
 #define LARG_REF_SPRITE 120.0f   /* largura "normal" dos seus sprites (px)      */
 #define ALT_FALLBACK    36.0f    /* altura da camada SEM sprite (retangulo)     */
 
