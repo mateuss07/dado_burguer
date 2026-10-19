@@ -203,7 +203,7 @@ static void desenha_camada(Texture2D t, int x, int y, int w, int h,
 
 /* Desenha uma pilha de camadas (simbolos de baixo p/ cima) sobre um prato.
  * O pao de baixo e sempre desenhado. */
-#define SOBREPOSICAO    0.55f
+#define SOBREPOSICAO    0.40f
 #define LARG_REF_SPRITE 120.0f   /* largura "normal" dos seus sprites (px)      */
 #define ALT_FALLBACK    36.0f    /* altura da camada SEM sprite (retangulo)     */
 
@@ -502,11 +502,11 @@ static void desenha_fila(const EstadoVisual *e)
 
     DrawText("Fila de clientes (frente à esquerda)", 20, 548, 16, COR_TEXTO);
     for (i = 0; i < mostrar; i++)
-        desenha_cliente(40 + i * 46, 598, i == 0 ? 20 : 16,
+        desenha_cliente(50 + i * 58, 604, i == 0 ? 28 : 22,
                         e->clientes_atendidos + i, i == 0);
     if (e->clientes_na_fila > mostrar)
         DrawText(TextFormat("+%d", e->clientes_na_fila - mostrar),
-                 40 + mostrar * 46, 588, 20, COR_TEXTO);
+                 50 + mostrar * 58, 594, 20, COR_TEXTO);
 }
 
 static void desenha_jogo(const EstadoVisual *e, AcaoUI *acao)
