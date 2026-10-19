@@ -27,6 +27,7 @@
 #include <string.h>
 #include "ponte.h"
 #include "listaCont.h"
+#include "abp.h"
 /* TODO(grupo): #include "abp.h", "filaEnc.h", "pilhaEnc.h", "listaEnc.h",
  *              "hash.h", "heap.h", "listaCont.h", "ordenacao.h", "timer.h" */
 
@@ -52,16 +53,16 @@ int jogo_carregar_pedidos(const PedidoLido *v, size_t n)
     return 1;
 }
 
-
+/*
 int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 {
     (void)v;
     ListaContDin *l = listaCont_criar();
     
-    /* TODO(grupo): copiar para a lista contigua dinamica */
-    g_met.hist_entradas = (long)n;   /* TODO: usar o tamanho da SUA lista */
+    g_met.hist_entradas = (long)n;  
     return 1;
 }
+*/
 
 
 int jogo_iniciar_partida()

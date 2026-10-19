@@ -111,12 +111,5 @@ void abpPodar(NodoArv *raiz, int altura) {
     abpPodar(raiz->esq,altura-1);
 }
 
-// Questão bônus
-NodoArv* abpExtrairFolhas(const NodoArv *raiz) {
-
-
-
-    return raiz;
-}
 
 
