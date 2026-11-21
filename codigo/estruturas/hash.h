@@ -1,13 +1,29 @@
 #ifndef HASH_H
 #define HASH_H
+#include "metricas.h"
+#define HASH_MAX_RECEITA 16 
+#define HASH_M_PADRAO 1021
 
-/* TODO(grupo): TABELA HASH - cache de pedidos (enunciado 4.3)
- * - indexada pelo codigo do pedido; encadeamento separado recomendado
- * - fluxo: sorteou codigo -> consulta hash (hit) -> senao busca na AVL (miss)
- *   e insere na hash
- * - contar: hits, misses, colisoes (1 por insercao que encontra a posicao
- *   ja ocupada), n (entradas) e m (tamanho); lambda = n/m
- * - escolher e justificar no relatorio: funcao hash e m
- * - usa o codigo de tabela hash dado em aula, adaptado */
+typedef struct NoHash NoHash;
+struct NoHash {
+    int     codigo;                         
+    char    receita[HASH_MAX_RECEITA + 1];   
+    NoHash *prox;                            
+};
 
+typedef struct {
+    NoHash **tabela;     
+    int      m;         
+    long     n;         
+    long     hits;      
+    long     misses;   
+    long     colisoes;  
+} TabelaHash;
+
+int     hashFuncao(int chave, int m);
+int     hashInicializar(TabelaHash *t, int m);
+void    hashDestruir(TabelaHash *t);
+NoHash *hashBuscar(TabelaHash *t, int codigo);
+int     hashInserir(TabelaHash *t, int codigo, const char *receita);
+double  hashFatorCarga(const TabelaHash *t);
 #endif
