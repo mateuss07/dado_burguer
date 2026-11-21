@@ -135,10 +135,36 @@ void jogo_desistir()
 
 void jogo_encerrar_partida(const char *nome, int pontuacao)
 {
-    (void)nome; (void)pontuacao;
-    /* TODO(grupo) */
+    EntradaHistorico e;
+    snprintf(e.nome, sizeof e.nome, "%s", nome);
+    e.pontos = pontuacao;
+
+    listaCont_anexar(g_historico, &e);                      /* fim da lista */
+    historico_anexar(g_caminho_historico, nome, pontuacao); /* fim do arquivo (append) */
+    g_met.hist_entradas = (long)listaCont_tamanho(g_historico);
+    /* TODO(grupo, AVL e hash) */
 }
 
+static ListaContDin *g_historico = NULL;
+int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
+{
+    size_t i;
+
+    listaCont_destruir(g_historico);          /* evita vazamento se chamada de novo */
+    g_historico = listaCont_criar();
+    if (!g_historico) return 0;
+
+    for (i = 0; i < n; i++) {
+        if (!listaCont_anexar(g_historico, &v[i])) {
+            listaCont_destruir(g_historico);
+            g_historico = NULL;
+            return 0;
+        }
+    }
+
+    g_met.hist_entradas = (long)listaCont_tamanho(g_historico);
+    return 1;
+}
 
 int historico_ordenar(ModoOrdenacao modo)
 {
@@ -161,5 +187,7 @@ int historico_obter(int i, char *nome, size_t cap, int *pontos)
 
 void jogo_liberar()
 {
+    listaCont_destruir(g_historico);
+    g_historico = NULL;
     /* TODO(grupo) */
 }
