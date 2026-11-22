@@ -309,10 +309,10 @@ int jogo_iniciar_partida() {
     return receita_da_frente();
 }
 
-
-void jogo_estado(EstadoVisual *e, Cliente c)
+void jogo_estado(EstadoVisual *e)
 {
-    int i; 
+    int i;
+    Cliente c;
     memset(e, 0, sizeof *e);
     
     e->situacao = g_situacao;

@@ -101,8 +101,8 @@ NodoAvl* avlReequilibrar(NodoAvl *raiz) {
 NodoAvl* avlBuscar(NodoAvl *raiz, int cod) {
     if (raiz == NULL)           return NULL;
     g_met.avl_comparacoes++;
-    if (cod == raiz->dado.cod) return raiz;
-    if (cod < raiz->dado.cod)  return avlBuscar(raiz->esq, cod);
+    if (cod == raiz->dado.codigo) return raiz;
+    if (cod < raiz->dado.codigo)  return avlBuscar(raiz->esq, cod);
     return avlBuscar(raiz->dir, cod);
 }
 
@@ -119,9 +119,9 @@ NodoAvl* avlInserir(NodoAvl *raiz, Produto valor) {
         g_met.avl_nos++;
         return novo;
     }
-    if (valor.cod < raiz->dado.cod)
+    if (valor.codigo < raiz->dado.codigo)
         raiz->esq = avlInserir(raiz->esq, valor);
-    else if (valor.cod > raiz->dado.cod)
+    else if (valor.codigo > raiz->dado.codigo)
         raiz->dir = avlInserir(raiz->dir, valor);
     else
         return raiz;   /* duplicado: ignora */
@@ -140,9 +140,9 @@ NodoAvl* avlMinimo(NodoAvl *raiz) {
 NodoAvl* avlRemover(NodoAvl *raiz, int cod) {
     if (raiz == NULL) return NULL;
 
-    if (cod < raiz->dado.cod) {
+    if (cod < raiz->dado.codigo) {
         raiz->esq = avlRemover(raiz->esq, cod);
-    } else if (cod > raiz->dado.cod) {
+    } else if (cod > raiz->dado.codigo) {
         raiz->dir = avlRemover(raiz->dir, cod);
     } else {
         if (raiz->esq == NULL) {
@@ -154,7 +154,7 @@ NodoAvl* avlRemover(NodoAvl *raiz, int cod) {
         /* dois filhos: substitui pelo sucessor em-ordem */
         NodoAvl *sucessor = avlMinimo(raiz->dir);
         raiz->dado = sucessor->dado;
-        raiz->dir  = avlRemover(raiz->dir, sucessor->dado.cod);
+        raiz->dir  = avlRemover(raiz->dir, sucessor->dado.codigo);
     }
     return avlReequilibrar(raiz);
 }
