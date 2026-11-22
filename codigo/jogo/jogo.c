@@ -125,8 +125,9 @@ static int estoque_preparar(Ingrediente ing)
    Retorna 0 se não há unidade (heap vazio / quantidade 0). */
 static int estoque_consumir(Ingrediente ing)
 {
+    int venc;                                        /* heapRemover não aceita NULL */
     if (!ing_requer_preparo(ing)) return 1;          /* quantidade infinita */
-    if (ing_perecivel(ing)) return heapRemover(heap_do(ing), NULL);  /* topo = vence 1º */
+    if (ing_perecivel(ing)) return heapRemover(heap_do(ing), &venc);  /* topo = vence 1º */
     if (g_qtd[ing] <= 0) return 0;
     g_qtd[ing]--;
     return 1;
@@ -332,11 +333,6 @@ void jogo_estado(EstadoVisual *e)
         strcpy(e->receita, c.receita);
     }
     pilhaParaString(&g_pilha, e->montado, sizeof e->montado);
-
-    for (i = 0; i < NUM_ING; i++) {
-        e->estoque[i] = ing_requer_preparo((Ingrediente)i) ? 2 : -1;
-        e->validade_topo[i] = -1;
-    }
 }
 
 void jogo_liberar()
@@ -371,17 +367,17 @@ ResultadoAcao jogo_preparar(Ingrediente ing)
     if (g_situacao != PARTIDA_EM_ANDAMENTO)
         return resultado(0, "A partida já terminou.");
     if (!ing_requer_preparo(ing)) {
-        printf(txt, sizeof txt, "%s não precisa de preparo.", ing_nome(ing));
+        snprintf(txt, sizeof txt, "%s não precisa de preparo.", ing_nome(ing));
         return resultado(0, txt);
     }
     if (!estoque_preparar(ing))
         return resultado(0, "Sem memória para preparar.");
 
     if (ing_perecivel(ing))
-        printf(txt, sizeof txt, "%s preparado(a): vence em %d turnos.",
+        snprintf(txt, sizeof txt, "%s preparado(a): vence em %d turnos.",
                  ing_nome(ing), validade_de(ing));
     else
-        printf(txt, sizeof txt, "%s preparado(a).", ing_nome(ing));
+        snprintf(txt, sizeof txt, "%s preparado(a).", ing_nome(ing));
     gastar_turno();
     return resultado(1, txt);
 
@@ -402,7 +398,7 @@ ResultadoAcao jogo_adicionar(Ingrediente ing) {
         return resultado(0, "O prato está cheio.");
 
     if (!estoque_consumir(ing)){
-        printf(txt, sizeof txt, "Sem %s no estoque: prepare antes.", ing_nome(ing));
+        snprintf(txt, sizeof txt, "Sem %s no estoque: prepare antes.", ing_nome(ing));
         
         return resultado(0, txt);
     }
@@ -425,7 +421,7 @@ ResultadoAcao jogo_adicionar(Ingrediente ing) {
         }
     }
 
-    printf(txt, sizeof txt, "%s adicionado(a) ao hambúrguer.", ing_nome(ing));
+    snprintf(txt, sizeof txt, "%s adicionado(a) ao hambúrguer.", ing_nome(ing));
     gastar_turno();
     return resultado(1, txt);
 }
