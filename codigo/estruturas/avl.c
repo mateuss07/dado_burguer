@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "ponte.h"
 #include "avl.h"
+#include "metricas.h"
  
 typedef struct {
     int   cod;
@@ -11,7 +12,6 @@ typedef struct {
     float preco;        /* não usado */
 } Produto;
 
-typedef struct str_NodoAvl NodoAvl;
 
 struct str_NodoAvl {
     Produto  dado;
@@ -54,6 +54,7 @@ NodoAvl* avlRotDir(NodoAvl *y) {
     y->esq = B;
     avlAtualizarAltura(y);
     avlAtualizarAltura(x);
+    g_met.avl_rotacoes++;
     return x;
 }
 
@@ -66,6 +67,7 @@ NodoAvl* avlRotEsq(NodoAvl *x) {
     x->dir = B;
     avlAtualizarAltura(x);
     avlAtualizarAltura(y);
+    g_met.avl_rotacoes++;
     return y;
 }
 
@@ -101,6 +103,7 @@ NodoAvl* avlReequilibrar(NodoAvl *raiz) {
 /* Busca: idêntica à Abp — a altura garantida torna-a O(log n). */
 NodoAvl* avlBuscar(NodoAvl *raiz, int cod) {
     if (raiz == NULL)           return NULL;
+    g_met.avl_comparacoes++;
     if (cod == raiz->dado.cod) return raiz;
     if (cod < raiz->dado.cod)  return avlBuscar(raiz->esq, cod);
     return avlBuscar(raiz->dir, cod);
@@ -116,6 +119,7 @@ NodoAvl* avlInserir(NodoAvl *raiz, Produto valor) {
         novo->esq    = NULL;
         novo->dir    = NULL;
         novo->altura = 0;
+        g_met.avl_nos++;
         return novo;
     }
     if (valor.cod < raiz->dado.cod)
@@ -166,4 +170,37 @@ NodoAvl* avlDestruir(NodoAvl *raiz) {
     raiz->dir = avlDestruir(raiz->dir);
     free(raiz);
     return NULL;
+}
+
+//OUTRAS FUNÇÕES, DIRETAMENTE PRO JOGO:
+
+NodoAvl* avlInserirPedido(NodoAvl *raiz, int cod, const char *receita) {
+    Produto p;
+    p.cod = cod;
+    strncpy(p.nome, receita, sizeof(p.nome) - 1);
+    p.nome[sizeof(p.nome) - 1] = '\0';
+    p.preco = 0;
+    return avlInserir(raiz, p);
+}
+
+/* Busca o pedido e devolve a receita (ou NULL se não existir).
+   Conta 1 busca; as comparações são contadas dentro de avlBuscar. */
+const char* avlBuscarReceita(NodoAvl *raiz, int cod) {
+    NodoAvl *no;
+    g_met.avl_buscas++;
+    no = avlBuscar(raiz, cod);
+    if (no == NULL) return NULL;
+    return no->dado.nome;
+}
+
+/* Menor código da árvore (árvore não vazia). */
+int avlMenorCod(const NodoAvl *raiz) {
+    while (raiz->esq != NULL) raiz = raiz->esq;
+    return raiz->dado.cod;
+}
+
+/* Maior código da árvore (árvore não vazia). */
+int avlMaiorCod(const NodoAvl *raiz) {
+    while (raiz->dir != NULL) raiz = raiz->dir;
+    return raiz->dado.cod;
 }

@@ -26,8 +26,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "ponte.h"
-#include "listaCont.h"
-#include "abp.h"
+#include "estruturas/avl.h"
+#include "estruturas/filaEnc.h"
+#include "medicao/timer.h"
 /* TODO(grupo): #include "abp.h", "filaEnc.h", "pilhaEnc.h", "listaEnc.h",
  *              "hash.h", "heap.h", "listaCont.h", "ordenacao.h", "timer.h" */
 
@@ -44,12 +45,20 @@
 #define TAM_HASH           101   /* m da tabela hash                       */
 
 static int demo_pedindo_desistencia = 0;   /* so da demonstracao: pode apagar */
+NodoAvl *g_raiz = NULL;   /* raiz da AVL de pedidos (codigo/estruturas/avl.c) */
 
 
 int jogo_carregar_pedidos(const PedidoLido *v, size_t n)
 {
-    (void)v; (void)n;
-    
+   Timer t;
+    size_t i;
+
+    timer_iniciar(&t);
+    for (i = 0; i < n; i++)
+        g_raiz = avlInserirPedido(g_raiz, v[i].codigo, v[i].receita);
+    g_met.avl_tempo_carga = timer_parar(&t);
+
+    g_met.avl_altura = avlAltura(g_raiz) + 1;   /* vazia = 0, só raiz = 1 */
     return 1;
 }
 
@@ -67,8 +76,9 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 
 int jogo_iniciar_partida()
 {
-    demo_pedindo_desistencia = 0;
-    /* TODO(grupo) */
+    g_met.avl_buscas = 0;
+    g_met.avl_comparacoes = 0;
+    g_met.avl_tempo_buscas = 0;
     return 1;
 }
 
