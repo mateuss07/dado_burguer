@@ -244,7 +244,7 @@ void atender_cliente(void)
     Cliente c;
     desenfileira(&g_fila, &c);
     g_atendidos++;
-    destruirPilha(&g_pilha);
+    destroiPilha(&g_pilha);
     avancar_turno();
     if (estaVaziaFila(&g_fila)) {
         destruir(&g_receita);

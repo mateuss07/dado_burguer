@@ -173,7 +173,7 @@ NodoAvl* avlDestruir(NodoAvl *raiz) {
 
 NodoAvl* avlInserirPedido(NodoAvl *raiz, int cod, const char *receita) {
     Produto p;
-    p.cod = cod;
+    p.codigo = cod;
     strncpy(p.nome, receita, sizeof(p.nome) - 1);
     p.nome[sizeof(p.nome) - 1] = '\0';
     p.preco = 0;
@@ -193,11 +193,11 @@ NodoAvl* avlInserirPedido(NodoAvl *raiz, int cod, const char *receita) {
 /* Menor código da árvore (árvore não vazia). */
 int avlMenorCod(const NodoAvl *raiz) {
     while (raiz->esq != NULL) raiz = raiz->esq;
-    return raiz->dado.cod;
+    return raiz->dado.codigo;
 }
 
 /* Maior código da árvore (árvore não vazia). */
 int avlMaiorCod(const NodoAvl *raiz) {
     while (raiz->dir != NULL) raiz = raiz->dir;
-    return raiz->dado.cod;
+    return raiz->dado.codigo;
 }
