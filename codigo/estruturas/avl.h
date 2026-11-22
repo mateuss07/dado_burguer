@@ -1,6 +1,6 @@
 #ifndef AVL_H
 #define AVL_H
-
+#include "produto.h"
 typedef struct str_NodoAvl NodoAvl;
 
 NodoAvl*    avlInserirPedido(NodoAvl *raiz, int cod, const char *receita);
@@ -15,7 +15,6 @@ NodoAvl*    avlDestruir(NodoAvl *raiz);
 NodoAvl*    avlRemover(NodoAvl *raiz, int cod);
 NodoAvl*    avlBuscar(NodoAvl *raiz, int cod);
 NodoAvl*    avlReequilibrar(NodoAvl *raiz);
-NodoAvl     avlInserir(NodoAvl *raiz, Produto p);
 NodoAvl*    avlMinimo(NodoAvl *raiz);
 NodoAvl*    avlMaximo(NodoAvl *raiz);
 NodoAvl*    avlRotDir(NodoAvl *y);

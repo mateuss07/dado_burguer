@@ -46,3 +46,15 @@ const EntradaHistorico *listaCont_obter(const ListaContDin *l, size_t i)
     if (!l || i >= l->n) return NULL;
     return &l->dados[i];
 }
+ListaContDin *listaCont_copiar(const ListaContDin *l)
+{
+    ListaContDin *c = listaCont_criar();
+    if (!c) return NULL;
+    for (size_t i = 0; i < listaCont_tamanho(l); i++) {
+        if (!listaCont_anexar(c, listaCont_obter(l, i))) {
+            listaCont_destruir(c);
+            return NULL;
+        }
+    }
+    return c;
+}

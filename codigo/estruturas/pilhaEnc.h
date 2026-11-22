@@ -14,6 +14,8 @@ int empilha(PilhaEnc *p, Produto valor);
 int desempilha(PilhaEnc *p, Produto *valorRemovido);
 int topo(PilhaEnc *p, Produto *valor);
 int tamanhoPilha(PilhaEnc *p);
+void destroiPilha(PilhaEnc *p);
+void pilhaParaString(PilhaEnc *p, char *str, int tamanhoMaximo);
 int pilhaConfereReceita(PilhaEnc *p, ListaEnc receita);
 
 #endif

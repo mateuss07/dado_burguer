@@ -134,25 +134,6 @@ void destruir(ListaEnc *lista)
 
     lista->ini = NULL;
 }
-int montarReceita(ListaEnc *lista, const char str[])
-{
-    inicializar(lista);
-    int i = 0;
-    while (str[i] != '\0')
-    {
-        Produto prod;
-        prod.codigo = str[i] - '0'; // converte char para int
-        snprintf(prod.nome, sizeof(prod.nome), "Ingrediente %d", prod.codigo);
-        prod.preco = 1.0f; // preço fictício
-
-        if (!inserirFim(lista, prod))
-        {
-            destruir(lista);
-            return 0; // falha na inserção
-        }
-        i++;
-    }
-}
 
 int montarReceita(ListaEnc *lista, const char str[])
 {

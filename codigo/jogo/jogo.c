@@ -33,7 +33,10 @@
 #include "estruturas/avl.h"
 #include "estruturas/filaEnc.h"
 #include "estruturas/pilhaEnc.h"
+#include "estruturas/listaEnc.h"
 #include "estruturas/listaCont.h"
+#include "estruturas/ordenacao.h"
+#include "estruturas/hash.h"
 #include "medicao/timer.h"
 /* TODO(grupo): #include "abp.h", "filaEnc.h", "pilhaEnc.h", "listaEnc.h",
  *              "hash.h", "heap.h", "listaCont.h", "ordenacao.h", "timer.h" */
@@ -51,6 +54,7 @@
 #define TAM_HASH           101   /* m da tabela hash                       */
 
 static int demo_pedindo_desistencia = 0;   /* so da demonstracao: pode apagar */
+
 NodoAvl *g_raiz = NULL;   /* raiz da AVL de pedidos (codigo/estruturas/avl.c) */
 static ListaContDin *g_historico = NULL;
 
@@ -63,6 +67,14 @@ static FilaEnc g_fila;       /* clientes (zerada = vazia) */
 static PilhaEnc g_pilha;     /* hambúrguer em montagem */
 static int g_paciencia;      /* paciência atual do cliente da frente */
 static int g_atendidos;      /* clientes atendidos na partida */
+
+static ListaEnc g_receita;
+static SituacaoPartida g_situacao = PARTIDA_EM_ANDAMENTO;
+
+static TabelaHash g_hash;   /* cache de receitas (codigo/estruturas/hash.c) */
+
+static EntradaHistorico *g_entrada_atual = NULL;   /* para a interface mostrar o pedido em andamento */
+static int g_hist_ord_n = 0;
 
 /* Heap e validade (em turnos) de cada perecível. */
 static HeapMin* heap_do(Ingrediente ing)
@@ -183,6 +195,7 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 static const char* sortear_pedido(int *cod)
 {
     Timer t;
+    NoHash *h;
     const char *receita;
     int min = avlMenorCod(g_raiz);
     int max = avlMaiorCod(g_raiz);
@@ -190,7 +203,11 @@ static const char* sortear_pedido(int *cod)
     do {
         *cod = min + (int)((((long)rand() << 15) | rand()) % (max - min + 1));
 
-        /* TODO(hash): consultar a hash aqui; se HIT, devolver a receita dela */
+        h = hashBuscar(&g_hash, *cod);
+        if (h != NULL) {
+            g_met.hash_hits++;
+            return h->receita;
+        }
 
         timer_iniciar(&t);
         receita = avlBuscarReceita(g_raiz, *cod);
@@ -203,6 +220,50 @@ static const char* sortear_pedido(int *cod)
 }
 
 
+int receita_da_frente(void){
+    Cliente c;
+    destruir(&g_receita);
+    if (frente(&g_fila, &c)) {
+        montarReceita(&g_receita, c.receita);
+        return 1;
+    }else{
+        return 0;
+    }
+}
+
+void gastar_turno(void)
+{
+    avancar_turno();
+    g_paciencia--;
+    if (g_paciencia <= 0)
+        g_situacao = PARTIDA_DERROTA;
+}
+
+void atender_cliente(void)
+{
+    Cliente c;
+    desenfileira(&g_fila, &c);
+    g_atendidos++;
+    destruirPilha(&g_pilha);
+    avancar_turno();
+    if (estaVaziaFila(&g_fila)) {
+        destruir(&g_receita);
+        g_situacao = PARTIDA_VITORIA;
+    } else {
+        g_paciencia = PACIENCIA_MAXIMA;
+        receita_da_frente();
+    }
+}
+
+ResultadoAcao resultado(int ok, const char *txt)
+{
+    ResultadoAcao r;
+    r.ok = ok;
+    snprintf(r.mensagem, sizeof r.mensagem, "%s", txt);
+    return r;
+}
+
+
 int jogo_iniciar_partida() {
     int i, cod;
     const char *receita;
@@ -210,6 +271,14 @@ int jogo_iniciar_partida() {
 
     if (g_raiz == NULL)
         return 0;
+
+    if(g_raiz == NULL)
+        return 0;
+
+    if(g.hash.tabela == NULL && !hashInicializar(&g_hash, TAM_HASH))
+        return 0;  
+
+    hashZerarContadores(&g_hash);
 
     g_met.avl_buscas = 0;
     g_met.avl_comparacoes = 0;
@@ -219,8 +288,11 @@ int jogo_iniciar_partida() {
     if (!estoque_zerar())
         return 0;
 
-    destroiFila(&g_fila);
+    destruirFila(&g_fila);
+    inicializaFila(&g_fila);
     destroiPilha(&g_pilha);
+    inicializaPilha(&g_pilha);
+    destruir(&g_receita);
 
     for (i = 0; i < NUM_CLIENTES; i++) {
         receita = sortear_pedido(&cod);
@@ -233,17 +305,17 @@ int jogo_iniciar_partida() {
 
     g_paciencia = PACIENCIA_MAXIMA;
     g_atendidos = 0;
-    return 1;
+    g_situacao = PARTIDA_EM_ANDAMENTO;
+    return receita_da_frente();
 }
 
 
 void jogo_estado(EstadoVisual *e, Cliente c)
 {
-    int i;
+    int i; 
     memset(e, 0, sizeof *e);
-    /* --- retrato FIXO de demonstracao: APAGUE quando implementar --- */
-    e->situacao = demo_pedindo_desistencia ? PARTIDA_DESISTENCIA
-                                           : PARTIDA_EM_ANDAMENTO;
+    
+    e->situacao = g_situacao;
     e->turno_atual = g_turno;
     for (i = 0; i < NUM_ING; i++) {
         e->estoque[i] = estoque_quantidade((Ingrediente)i);
@@ -272,11 +344,18 @@ void jogo_liberar()
     g_raiz = avlDestruir(g_raiz);
     listaCont_destruir(g_historico);
     g_historico = NULL;
+    free(g_entrada_atual);
+    g_entrada_atual = NULL;
+    
+    if(g_hash.tabela != NULL)
+        hashDestruir(&g_hash);
+    destruirFila(&g_fila);
+    destroiPilha(&g_pilha);
+    destruir(&g_receita);
     estoque_liberar();
-    /* TODO(grupo) */
 }
 
-static ResultadoAcao todo(const char *txt)    /* so para os TODOs: pode apagar */
+ResultadoAcao todo(const char *txt)    /* so para os TODOs: pode apagar */
 {
     ResultadoAcao r;
     r.ok = 0;
@@ -287,27 +366,91 @@ static ResultadoAcao todo(const char *txt)    /* so para os TODOs: pode apagar *
 
 ResultadoAcao jogo_preparar(Ingrediente ing)
 {
-    (void)ing;
-    return todo("TODO(grupo): implementar jogo_preparar (heap / estoque)");
+   char txt[128];
+
+    if (g_situacao != PARTIDA_EM_ANDAMENTO)
+        return resultado(0, "A partida já terminou.");
+    if (!ing_requer_preparo(ing)) {
+        printf(txt, sizeof txt, "%s não precisa de preparo.", ing_nome(ing));
+        return resultado(0, txt);
+    }
+    if (!estoque_preparar(ing))
+        return resultado(0, "Sem memória para preparar.");
+
+    if (ing_perecivel(ing))
+        printf(txt, sizeof txt, "%s preparado(a): vence em %d turnos.",
+                 ing_nome(ing), validade_de(ing));
+    else
+        printf(txt, sizeof txt, "%s preparado(a).", ing_nome(ing));
+    gastar_turno();
+    return resultado(1, txt);
+
 }
 
 
-ResultadoAcao jogo_adicionar(Ingrediente ing)
-{
-    (void)ing;
-    return todo("TODO(grupo): implementar jogo_adicionar (pilha)");
+ResultadoAcao jogo_adicionar(Ingrediente ing) {
+    Produto p;
+    char txt[128];
+
+    if (g_situacao != PARTIDA_EM_ANDAMENTO)
+        return resultado(0, "A partida já terminou.");
+
+    if (topo(&g_pilha, &p) && p.codigo == ing_simbolo(ING_PAO_CIMA))
+        return resultado(0, "O hambúrguer já está fechado: remova o pão de cima.");
+    
+        if (tamanhoPilha(&g_pilha) >= MAX_RECEITA)
+        return resultado(0, "O prato está cheio.");
+
+    if (!estoque_consumir(ing)){
+        printf(txt, sizeof txt, "Sem %s no estoque: prepare antes.", ing_nome(ing));
+        
+        return resultado(0, txt);
+    }
+
+    p.codigo = ing_simbolo(ing);
+    p.nome[0] = ing_simbolo(ing);
+    p.nome[1] = '\0';
+    p.preco = 0.0f;
+
+    if (!empilha(&g_pilha, p))
+        return resultado(0, "Sem memória para adicionar ingrediente.");
+
+    if(ing == ING_PAO_CIMA){
+        if(pilhaConfereReceita(&g_pilha, g_receita)){
+            atender_cliente();
+            return resultado(1, "Cliente atendido com sucesso!");
+        }else{
+            gastar_turno();
+            return resultado(0, "Receita incorreta, cliente insatisfeito.");
+        }
+    }
+
+    printf(txt, sizeof txt, "%s adicionado(a) ao hambúrguer.", ing_nome(ing));
+    gastar_turno();
+    return resultado(1, txt);
 }
+
 
 
 ResultadoAcao jogo_remover_topo()
 {
-    return todo("TODO(grupo): implementar jogo_remover_topo (pilha)");
+    Produto p;
+
+    if (g_situacao != PARTIDA_EM_ANDAMENTO)
+        return resultado(0, "A partida já terminou.");
+    if (!desempilha(&g_pilha, &p))
+        return resultado(0, "Não há nada para remover.");
+
+    gastar_turno();
+    return resultado(1, "Ingrediente do topo descartado.");
+
 }
 
 /* Saida voluntaria (ja funciona com a demo; ajuste ao seu estado real). */
 void jogo_desistir()
 {
-    demo_pedindo_desistencia = 1;
+    if(g_situacao == PARTIDA_EM_ANDAMENTO)
+        g_situacao = PARTIDA_DESISTENCIA;
 }
 
 
@@ -320,7 +463,8 @@ void jogo_encerrar_partida(const char *nome, int pontuacao)
     listaCont_anexar(g_historico, &e);                      /* fim da lista */
     historico_anexar(g_caminho_historico, nome, pontuacao); /* fim do arquivo (append) */
     g_met.hist_entradas = (long)listaCont_tamanho(g_historico);
-    /* TODO(grupo, AVL e hash) */
+    
+    hashExportarMetricas(&g_hash, &g_met);
 }
 
 
@@ -344,21 +488,49 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
     return 1;
 }
 
+
+
 int historico_ordenar(ModoOrdenacao modo)
 {
-    (void)modo;
-    /* TODO(grupo) */
-    return 0;
+    EntradaHistorico *v;
+    double tempo = 0.0;
+    int n;
+
+    if(!g_historico)
+        return 0;
+
+    n = (int)listaCont_tamanho(g_historico);
+
+    free(g_entrada_atual);
+    g_entrada_atual = NULL;
+    g_hist_ord_n = 0;
+
+    if(n > 0){
+        v = ordenarHistorico(g_historico->dados, n, modo, &tempo);
+        if(!v)
+            return 0;
+        g_entrada_atual = v;
+        g_hist_ord_n = n;
+    }
+
+    strcpy(g_met.ord_algoritmo, "Merge Sort");
+    g_met.ord_tamanho = (long)n;
+    g_met.ord_valida[modo] = 1;
+    g_met.ord_tempo[modo] = tempo;
+    return 1;
+
 }
 
 int historico_tamanho()
 {
-    return 0;   /* TODO(grupo) */
+    return g_hist_ord_n;
 }
 
 int historico_obter(int i, char *nome, size_t cap, int *pontos)
 {
-    (void)i; (void)nome; (void)cap; (void)pontos;
-    return 0;   /* TODO(grupo) */
+    if (i < 0 || i >= g_hist_ord_n) return 0;
+    snprintf(nome, cap, "%s", g_entrada_atual[i].nome);
+    *pontos = g_entrada_atual[i].pontos;
+    return 1;
 }
 

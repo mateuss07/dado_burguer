@@ -8,7 +8,7 @@
 
 int menorOuIgual(EntradaHistorico a, EntradaHistorico b, int modo) {
     if (modo == ORD_PONTUACAO) { 
-        return a.pontos <= b.pontos;
+        return a.pontos >= b.pontos;
     } else { 
         return strcmp(a.nome, b.nome) <= 0;
     }
@@ -47,19 +47,23 @@ void mergeSort(EntradaHistorico* A, EntradaHistorico* Aux, int inicio, int fim, 
     }
 }
 EntradaHistorico* ordenarHistorico(const EntradaHistorico* original, int n, int modo) {
+    if (n <= 0 || original == NULL)
+        return NULL;
+
     EntradaHistorico* copia = malloc(n * sizeof(EntradaHistorico));
-    if (!copia) {
-        return NULL; // Falha na alocação
-    }
+    if (copia == NULL)
+        return NULL;
+
     memcpy(copia, original, n * sizeof(EntradaHistorico));
 
     EntradaHistorico* aux = malloc(n * sizeof(EntradaHistorico));
-    if (!aux) {
+    if (aux == NULL) {
         free(copia);
-        return NULL; // Falha na alocação
+        return NULL;
     }
 
     mergeSort(copia, aux, 0, n - 1, modo);
+
     free(aux);
     return copia;
 }

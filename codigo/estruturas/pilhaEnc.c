@@ -68,7 +68,7 @@ int pilhaConfereReceita(PilhaEnc *p, ListaEnc receita)
     int n = tamanhoPilha(p);
     Nodo *pilhaAtual;
     Nodo *receitaAtual;
-    if (n != tamanhoLista(&receita) || n > MAX_MONTAGEM)
+    if (n != tamanho(&receita) || n > MAX_MONTAGEM)
     {
         return 0;
     }
@@ -88,4 +88,30 @@ int pilhaConfereReceita(PilhaEnc *p, ListaEnc receita)
         receitaAtual = receitaAtual->prox;
     }
     return 1;
+}
+
+
+void destroiPilha(PilhaEnc *p)
+{
+    Nodo *aux;
+    while (p->topo != NULL)
+    {
+        aux = p->topo;
+        p->topo = aux->prox;
+        free(aux);
+    }
+}
+
+
+void pilhaParaString(PilhaEnc *p, char *str, int tamanhoMaximo)
+{
+    Nodo *aux = p->topo;
+    int i = 0;
+
+    while (aux != NULL && i < tamanhoMaximo - 1)
+    {
+        str[i++] = aux->dado.codigo;
+        aux = aux->prox;
+    }
+    str[i] = '\0'; // termina a string
 }
