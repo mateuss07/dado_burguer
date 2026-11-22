@@ -29,8 +29,4 @@ int     removerPorCod(ListaEnc *lista, int cod);
 void    destruir(ListaEnc *lista);
 int     tamanho(const ListaEnc *lista);
 
-// Funções a implementar
-int removerFim(ListaEnc *l, Produto *prodRemovido); 
-int trocarComProximo(ListaEnc *l, int pos);
-
 #endif
