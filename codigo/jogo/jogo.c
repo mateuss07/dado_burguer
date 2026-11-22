@@ -275,7 +275,7 @@ int jogo_iniciar_partida() {
     if(g_raiz == NULL)
         return 0;
 
-    if(g.hash.tabela == NULL && !hashInicializar(&g_hash, TAM_HASH))
+    if (g_hash.tabela == NULL && !hashInicializar(&g_hash, TAM_HASH))
         return 0;  
 
     hashZerarContadores(&g_hash);
@@ -493,6 +493,7 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 int historico_ordenar(ModoOrdenacao modo)
 {
     EntradaHistorico *v;
+    Timer t;
     double tempo = 0.0;
     int n;
 
@@ -506,7 +507,9 @@ int historico_ordenar(ModoOrdenacao modo)
     g_hist_ord_n = 0;
 
     if(n > 0){
-        v = ordenarHistorico(g_historico->dados, n, modo, &tempo);
+        timer_iniciar(&t);
+        v = ordenarHistorico(g_historico->dados, n, modo);
+        tempo = timer_parar(&t);
         if(!v)
             return 0;
         g_entrada_atual = v;

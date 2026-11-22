@@ -6,12 +6,8 @@
 #include "ponte.h"
 #include "avl.h"
 #include "metricas.h"
- 
-typedef struct {
-    int   cod;
-    char  nome[50];     /* aqui fica a receita */
-    float preco;        /* não usado */
-} Produto;
+ #include "produto.h"
+
 
 
 struct str_NodoAvl {
