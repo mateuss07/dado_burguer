@@ -1,16 +1,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "listaEnc.h"
+#include "produto.h"
 
-void inicializar(ListaEnc *lista) {
+void inicializar(ListaEnc *lista)
+{
     lista->ini = NULL;
 }
 
-int tamanho(const ListaEnc *lista) {
+int tamanho(const ListaEnc *lista)
+{
     Nodo *aux = lista->ini;
     int contador = 0;
 
-    while (aux != NULL) {
+    while (aux != NULL)
+    {
         contador++;
         aux = aux->prox;
     }
@@ -18,12 +22,14 @@ int tamanho(const ListaEnc *lista) {
     return contador;
 }
 
-void imprimir(const ListaEnc *lista) {
+void imprimir(const ListaEnc *lista)
+{
     Nodo *aux;
     aux = lista->ini;
 
-    while (aux != NULL) {
-        printf("Codigo: %d\n", aux->dado.cod);
+    while (aux != NULL)
+    {
+        printf("Codigo: %d\n", aux->dado.codigo);
         printf("Nome: %s\n", aux->dado.nome);
         printf("Preco: %.2f\n", aux->dado.preco);
         printf("-------\n");
@@ -31,13 +37,15 @@ void imprimir(const ListaEnc *lista) {
     }
 }
 
-Produto buscar(const ListaEnc *lista, int cod) {
+Produto buscar(const ListaEnc *lista, int codigo)
+{
     Nodo *aux;
     Produto prod = {0, "", 0.0f};
     aux = lista->ini;
 
-    while (aux != NULL) {
-        if (aux->dado.cod == cod)
+    while (aux != NULL)
+    {
+        if (aux->dado.codigo == codigo)
             return aux->dado;
         aux = aux->prox;
     }
@@ -45,32 +53,37 @@ Produto buscar(const ListaEnc *lista, int cod) {
     return prod; // não encontrado: produto "vazio"
 }
 
-int inserirInicio(ListaEnc *lista, Produto prod) {
-    Nodo *novo = (Nodo*) malloc(sizeof(Nodo));
+int inserirInicio(ListaEnc *lista, Produto prod)
+{
+    Nodo *novo = (Nodo *)malloc(sizeof(Nodo));
     if (novo == NULL)
         return 0; // falha na alocação
 
     novo->dado = prod;
     novo->prox = lista->ini; // o novo nodo aponta para o antigo início
-    lista->ini = novo;        // o novo nodo passa a ser o início
+    lista->ini = novo;       // o novo nodo passa a ser o início
 
     return 1;
 }
 
-int inserirFim(ListaEnc *lista, Produto prod) {
+int inserirFim(ListaEnc *lista, Produto prod)
+{
     Nodo *novo;
     Nodo *aux;
 
-    novo = (Nodo*) malloc(sizeof(Nodo));
+    novo = (Nodo *)malloc(sizeof(Nodo));
     if (novo == NULL)
         return 0;
 
     novo->dado = prod;
     novo->prox = NULL;
 
-    if (lista->ini == NULL) { // lista vazia: o novo nodo é o único (e o início)
+    if (lista->ini == NULL)
+    { // lista vazia: o novo nodo é o único (e o início)
         lista->ini = novo;
-    } else {
+    }
+    else
+    {
         aux = lista->ini;
         while (aux->prox != NULL) // percorre até o último nodo
             aux = aux->prox;
@@ -80,14 +93,16 @@ int inserirFim(ListaEnc *lista, Produto prod) {
     return 1;
 }
 
-int removerPorCod(ListaEnc *lista, int cod) {
+int removerPorCod(ListaEnc *lista, int cod)
+{
     Nodo *ant;
     Nodo *aux;
 
     ant = NULL;
     aux = lista->ini;
 
-    while (aux != NULL && aux->dado.cod != cod) {
+    while (aux != NULL && aux->dado.codigo != cod)
+    {
         ant = aux;
         aux = aux->prox;
     }
@@ -97,19 +112,21 @@ int removerPorCod(ListaEnc *lista, int cod) {
 
     if (ant == NULL) // removendo o primeiro nodo
         lista->ini = aux->prox;
-    else             // removendo do meio ou do final
+    else // removendo do meio ou do final
         ant->prox = aux->prox;
 
     free(aux);
     return 1;
 }
 
-void destruir(ListaEnc *lista) {
+void destruir(ListaEnc *lista)
+{
     Nodo *ant;
     Nodo *aux;
     aux = lista->ini;
 
-    while (aux != NULL) {
+    while (aux != NULL)
+    {
         ant = aux;
         aux = aux->prox;
         free(ant);
@@ -117,16 +134,19 @@ void destruir(ListaEnc *lista) {
 
     lista->ini = NULL;
 }
-int montarReceita(ListaEnc *lista, const char str[]) {
+int montarReceita(ListaEnc *lista, const char str[])
+{
     inicializar(lista);
     int i = 0;
-    while (str[i] != '\0') {
+    while (str[i] != '\0')
+    {
         Produto prod;
-        prod.cod = str[i] - '0'; // converte char para int
-        snprintf(prod.nome, sizeof(prod.nome), "Ingrediente %d", prod.cod);
+        prod.codigo = str[i] - '0'; // converte char para int
+        snprintf(prod.nome, sizeof(prod.nome), "Ingrediente %d", prod.codigo);
         prod.preco = 1.0f; // preço fictício
 
-        if (!inserirFim(lista, prod)) {
+        if (!inserirFim(lista, prod))
+        {
             destruir(lista);
             return 0; // falha na inserção
         }
@@ -134,18 +154,20 @@ int montarReceita(ListaEnc *lista, const char str[]) {
     }
 }
 
-
-int montarReceita(ListaEnc *lista, const char str[]) {
+int montarReceita(ListaEnc *lista, const char str[])
+{
     inicializar(lista);
     int i = 0;
-    while (str[i] != '\0') {
+    while (str[i] != '\0')
+    {
         Produto prod;
-        prod.cod = str[i]; // converte char para int
+        prod.codigo = str[i];  // converte char para int
         prod.nome[0] = str[i]; // nome fictício
         prod.nome[1] = '\0';
         prod.preco = 0.0f; // preço fictício
 
-        if (!inserirFim(lista, prod)) {
+        if (!inserirFim(lista, prod))
+        {
             destruir(lista);
             return 0; // falha na inserção
         }
@@ -153,5 +175,3 @@ int montarReceita(ListaEnc *lista, const char str[]) {
     }
     return 1; // sucesso
 }
-    
-

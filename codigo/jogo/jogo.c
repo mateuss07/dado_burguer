@@ -32,6 +32,7 @@
 #include "jogo/ingredientes.h"
 #include "estruturas/avl.h"
 #include "estruturas/filaEnc.h"
+#include "estruturas/pilhaEnc.h"
 #include "estruturas/listaCont.h"
 #include "medicao/timer.h"
 /* TODO(grupo): #include "abp.h", "filaEnc.h", "pilhaEnc.h", "listaEnc.h",
@@ -57,6 +58,11 @@ static ListaContDin *g_historico = NULL;
 static HeapMin g_heap_carne, g_heap_ovo, g_heap_bacon;   /* um heap por perecível */
 static int     g_qtd[NUM_ING];     /* estoque dos preparados perenes (queijos, cebola, tomate) */
 static int     g_turno = 1;        /* turno em andamento (1, 2, 3...) */
+
+static FilaEnc g_fila;       /* clientes (zerada = vazia) */
+static PilhaEnc g_pilha;     /* hambúrguer em montagem */
+static int g_paciencia;      /* paciência atual do cliente da frente */
+static int g_atendidos;      /* clientes atendidos na partida */
 
 /* Heap e validade (em turnos) de cada perecível. */
 static HeapMin* heap_do(Ingrediente ing)
@@ -197,22 +203,41 @@ static const char* sortear_pedido(int *cod)
 }
 
 
-int jogo_iniciar_partida()
-{
-    if (g_raiz == NULL) 
+int jogo_iniciar_partida() {
+    int i, cod;
+    const char *receita;
+    Cliente c;
+
+    if (g_raiz == NULL)
         return 0;
 
     g_met.avl_buscas = 0;
     g_met.avl_comparacoes = 0;
     g_met.avl_tempo_buscas = 0;
+
     g_turno = 1;
     if (!estoque_zerar())
         return 0;
+
+    destroiFila(&g_fila);
+    destroiPilha(&g_pilha);
+
+    for (i = 0; i < NUM_CLIENTES; i++) {
+        receita = sortear_pedido(&cod);
+        c.codigo = cod;
+        strncpy(c.receita, receita, CLIENTE_TAM_RECEITA - 1);
+        c.receita[CLIENTE_TAM_RECEITA - 1] = '\0';
+        if (!enfileira(&g_fila, c))
+            return 0;
+    }
+
+    g_paciencia = PACIENCIA_MAXIMA;
+    g_atendidos = 0;
     return 1;
 }
 
 
-void jogo_estado(EstadoVisual *e)
+void jogo_estado(EstadoVisual *e, Cliente c)
 {
     int i;
     memset(e, 0, sizeof *e);
@@ -224,15 +249,18 @@ void jogo_estado(EstadoVisual *e)
         e->estoque[i] = estoque_quantidade((Ingrediente)i);
         e->validade_topo[i] = estoque_validade_topo((Ingrediente)i);
     }
-    e->pontuacao = 1;
-    e->clientes_total = 8;
-    e->clientes_atendidos = 1;
-    e->clientes_na_fila = 7;
-    e->paciencia_atual = 9;
-    e->paciencia_maxima = 15;
-    e->codigo_pedido = 1001;
-    strcpy(e->receita, "nkmpz");
-    strcpy(e->montado, "nk");
+    e->pontuacao = g_atendidos;
+    e->clientes_total = NUM_CLIENTES;
+    e->clientes_atendidos = g_atendidos;
+    e->clientes_na_fila = tamanhoFila(&g_fila);
+    e->paciencia_atual = g_paciencia;
+    e->paciencia_maxima = PACIENCIA_MAXIMA;
+    if (frente(&g_fila, &c)) {
+        e->codigo_pedido = c.codigo;
+        strcpy(e->receita, c.receita);
+    }
+    pilhaParaString(&g_pilha, e->montado, sizeof e->montado);
+
     for (i = 0; i < NUM_ING; i++) {
         e->estoque[i] = ing_requer_preparo((Ingrediente)i) ? 2 : -1;
         e->validade_topo[i] = -1;

@@ -109,9 +109,18 @@ double hashFatorCarga(const TabelaHash *t)
     }
     return (double)t->n / t->m;
 }
-void zerarMetricasHash(TabelaHash *t)
+void hashZerarContadores(TabelaHash *t)
 {
     t->hits = 0;
     t->misses = 0;
     t->colisoes = 0;
+}
+
+void hashExportarMetricas(const TabelaHash *t, Metricas *met)
+{
+    met->hash_m = t->m;
+    met->hash_n = t->n;
+    met->hash_hits = t->hits;
+    met->hash_misses = t->misses;
+    met->hash_colisoes = t->colisoes;
 }

@@ -11,8 +11,8 @@ int estaVaziaFila(FilaEnc *f) {
     return f->frente == NULL;
 }
 
-int enfileira(FilaEnc *f, Produto valor) {
-    Nodo *novo = (Nodo*) malloc(sizeof(Nodo));
+int enfileira(FilaEnc *f, Cliente valor) {
+    NodoFila *novo = (NodoFila*) malloc(sizeof(NodoFila));
     if (novo == NULL)
         return 0;
 
@@ -28,8 +28,8 @@ int enfileira(FilaEnc *f, Produto valor) {
     return 1;
 }
 
-int desenfileira(FilaEnc *f, Produto *valorRemovido) {
-    Nodo *removido;
+int desenfileira(FilaEnc *f, Cliente *valorRemovido) {
+    NodoFila *removido;
 
     if (estaVaziaFila(f)) // underflow
         return 0;
@@ -45,7 +45,7 @@ int desenfileira(FilaEnc *f, Produto *valorRemovido) {
     return 1;
 }
 
-int frente(FilaEnc *f, Produto *valor) {
+int frente(FilaEnc *f, Cliente *valor) {
     if(estaVaziaFila(f))
         return 0;
     
@@ -54,7 +54,7 @@ int frente(FilaEnc *f, Produto *valor) {
 }
 
 int tamanhoFila(FilaEnc *f) {
-    Nodo *aux = f->frente;
+    NodoFila *aux = f->frente;
     int contador = 0;
 
     while (aux != NULL) {
@@ -63,4 +63,15 @@ int tamanhoFila(FilaEnc *f) {
     }
 
     return contador;
+}
+
+
+void destruirFila(FilaEnc *f) {
+    NodoFila *aux;
+    while (f->frente != NULL) {
+        aux = f->frente;
+        f->frente = aux->prox;
+        free(aux);
+    }
+    f->final = NULL;
 }
