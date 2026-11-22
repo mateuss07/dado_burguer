@@ -7,7 +7,7 @@
  *  um a um, seguindo os marcadores [1] a [10].
  *
  *  ONDE CADA ESTRUTURA DO ENUNCIADO FICA (codigo/estruturas/):
- *    AVL (pedidos) ................ abp.c / abp.h         (ja existe)
+ *    AVL (pedidos) ................ avl.c / avl.h         (ja existe)
  *    Fila (clientes) .............. filaEnc.c / .h        (ja existe)
  *    Pilha (hamburguer) ........... pilhaEnc.c / .h       (ja existe)
  *    Lista encadeada (receita) .... listaEnc.c / .h       (ja existe)
@@ -25,9 +25,12 @@
  * ========================================================================== */
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <time.h>
 #include "ponte.h"
 #include "estruturas/avl.h"
 #include "estruturas/filaEnc.h"
+#include "estruturas/listaCont.h"
 #include "medicao/timer.h"
 /* TODO(grupo): #include "abp.h", "filaEnc.h", "pilhaEnc.h", "listaEnc.h",
  *              "hash.h", "heap.h", "listaCont.h", "ordenacao.h", "timer.h" */
@@ -59,6 +62,8 @@ int jogo_carregar_pedidos(const PedidoLido *v, size_t n)
     g_met.avl_tempo_carga = timer_parar(&t);
 
     g_met.avl_altura = avlAltura(g_raiz) + 1;   /* vazia = 0, só raiz = 1 */
+   
+    srand((unsigned)time(NULL));
     return 1;
 }
 
@@ -73,9 +78,34 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 }
 */
 
+static const char* sortear_pedido(int *cod)
+{
+    Timer t;
+    const char *receita;
+    int min = avlMenorCod(g_raiz);
+    int max = avlMaiorCod(g_raiz);
+
+    do {
+        *cod = min + (int)((((long)rand() << 15) | rand()) % (max - min + 1));
+
+        /* TODO(hash): consultar a hash aqui; se HIT, devolver a receita dela */
+
+        timer_iniciar(&t);
+        receita = avlBuscarReceita(g_raiz, *cod);
+        g_met.avl_tempo_buscas += timer_parar(&t);
+
+        /* TODO(hash): se receita != NULL, inserir (cod, receita) na hash */
+    } while (receita == NULL);   /* código dentro do intervalo mas inexistente */
+
+    return receita;
+}
+
 
 int jogo_iniciar_partida()
 {
+    if (g_raiz == NULL) 
+        return 0;
+
     g_met.avl_buscas = 0;
     g_met.avl_comparacoes = 0;
     g_met.avl_tempo_buscas = 0;
@@ -106,6 +136,14 @@ void jogo_estado(EstadoVisual *e)
     }
     e->estoque[ING_BACON] = 0;
     e->validade_topo[ING_CARNE] = 2;
+}
+
+void jogo_liberar()
+{
+    g_raiz = avlDestruir(g_raiz);
+    listaCont_destruir(g_historico);
+    g_historico = NULL;
+    /* TODO(grupo) */
 }
 
 static ResultadoAcao todo(const char *txt)    /* so para os TODOs: pode apagar */

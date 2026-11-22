@@ -3,6 +3,7 @@
 
 #include "pilhaEnc.h"
 
+
 typedef struct {
     Nodo *frente;
     Nodo *final;
