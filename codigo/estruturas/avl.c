@@ -2,6 +2,7 @@
    Estrutura do nó: igual ao NodoArv da Abp, mas com 'altura'.
    ============================================================ */
 #include <stdlib.h>
+#include <string.h>
 #include "ponte.h"
 #include "avl.h"
 #include "metricas.h"
@@ -185,7 +186,7 @@ NodoAvl* avlInserirPedido(NodoAvl *raiz, int cod, const char *receita) {
 
 /* Busca o pedido e devolve a receita (ou NULL se não existir).
    Conta 1 busca; as comparações são contadas dentro de avlBuscar. */
-const char* avlBuscarReceita(NodoAvl *raiz, int cod) {
+ char* avlBuscarReceita(NodoAvl *raiz, int cod) {
     NodoAvl *no;
     g_met.avl_buscas++;
     no = avlBuscar(raiz, cod);

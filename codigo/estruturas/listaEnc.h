@@ -28,5 +28,6 @@ int     inserirFim(ListaEnc *lista, Produto prod);
 int     removerPorCod(ListaEnc *lista, int cod);
 void    destruir(ListaEnc *lista);
 int     tamanho(const ListaEnc *lista);
+int montarReceita(ListaEnc *lista, const char str[]);
 
 #endif

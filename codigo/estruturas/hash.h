@@ -26,4 +26,5 @@ void    hashDestruir(TabelaHash *t);
 NoHash *hashBuscar(TabelaHash *t, int codigo);
 int     hashInserir(TabelaHash *t, int codigo, const char *receita);
 double  hashFatorCarga(const TabelaHash *t);
+void zerarMetricasHash(TabelaHash *t);
 #endif
