@@ -3,8 +3,13 @@
    ============================================================ */
 #include <stdlib.h>
 #include "ponte.h"
-#include "abp.h"
-
+#include "avl.h"
+ 
+typedef struct {
+    int   cod;
+    char  nome[50];     /* aqui fica a receita */
+    float preco;        /* não usado */
+} Produto;
 
 typedef struct str_NodoAvl NodoAvl;
 
