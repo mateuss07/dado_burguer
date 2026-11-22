@@ -106,12 +106,17 @@ void destroiPilha(PilhaEnc *p)
 void pilhaParaString(PilhaEnc *p, char *str, int tamanhoMaximo)
 {
     Nodo *aux = p->topo;
-    int i = 0;
+    int n = tamanhoPilha(p);
+    int i;
 
-    while (aux != NULL && i < tamanhoMaximo - 1)
-    {
-        str[i++] = aux->dado.codigo;
+    if (tamanhoMaximo <= 0)
+        return;
+    if (n > tamanhoMaximo - 1)
+        n = tamanhoMaximo - 1;
+
+    str[n] = '\0';                       // termina a string
+    for (i = n - 1; i >= 0 && aux != NULL; i--) {
+        str[i] = aux->dado.codigo;       // topo vai para o fim: texto fica de baixo para cima
         aux = aux->prox;
     }
-    str[i] = '\0'; // termina a string
 }
