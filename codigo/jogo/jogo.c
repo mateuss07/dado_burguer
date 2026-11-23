@@ -22,8 +22,6 @@
 #define VALIDADE_BACON       3
 #define TAM_HASH           101   // m da tabela hash                      
 
-static int demo_pedindo_desistencia = 0;   // so da demonstracao: pode apagar
-
 NodoAvl *g_raiz = NULL;   // raiz da AVL de pedidos (codigo/estruturas/avl.c)
 static ListaContDin *g_historico = NULL;
 
@@ -175,7 +173,6 @@ static const char* sortear_pedido(int *cod)
 
         h = hashBuscar(&g_hash, *cod);
         if (h != NULL) {
-            g_met.hash_hits++;
             return h->receita;
         }
 
@@ -183,7 +180,8 @@ static const char* sortear_pedido(int *cod)
         receita = avlBuscarReceita(g_raiz, *cod);
         g_met.avl_tempo_buscas += timer_parar(&t);
 
-        /* TODO(hash): se receita != NULL, inserir (cod, receita) na hash */
+        if(receita != NULL)
+            hashInserir(&g_hash, *cod, receita);
     } while (receita == NULL);   /* código dentro do intervalo mas inexistente */
 
     return receita;
@@ -458,8 +456,6 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
 int historico_ordenar(ModoOrdenacao modo)
 {
     EntradaHistorico *v;
-    Timer t;
-    double tempo = 0.0;
     int n;
 
     if(!g_historico)
@@ -472,9 +468,7 @@ int historico_ordenar(ModoOrdenacao modo)
     g_hist_ord_n = 0;
 
     if(n > 0){
-        timer_iniciar(&t);
         v = ordenarHistorico(g_historico->dados, n, modo);
-        tempo = timer_parar(&t);
         if(!v)
             return 0;
         g_entrada_atual = v;
@@ -484,7 +478,6 @@ int historico_ordenar(ModoOrdenacao modo)
     strcpy(g_met.ord_algoritmo, "Merge Sort");
     g_met.ord_tamanho = (long)n;
     g_met.ord_valida[modo] = 1;
-    g_met.ord_tempo[modo] = tempo;
     return 1;
 
 }
