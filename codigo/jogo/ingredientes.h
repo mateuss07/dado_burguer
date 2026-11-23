@@ -1,8 +1,6 @@
 #ifndef INGREDIENTES_H
 #define INGREDIENTES_H
 
-/* Tabela 1 do enunciado. A ordem do enum define a ordem dos vetores usados
-   pela interface (estoque[], validade_topo[], etc.). */
 typedef enum {
     ING_PAO_CIMA = 0,
     ING_KETCHUP,
@@ -19,10 +17,10 @@ typedef enum {
     NUM_ING
 } Ingrediente;
 
-char        ing_simbolo(Ingrediente i);          /* 'z','k','m',...        */
-const char *ing_nome(Ingrediente i);             /* "Carne", "Bacon", ...  */
-int         ing_requer_preparo(Ingrediente i);   /* 1 se precisa preparar  */
-int         ing_perecivel(Ingrediente i);        /* 1 se vence (heap)      */
-int         ing_de_simbolo(char c);              /* indice ou -1 se invalido */
+char        ing_simbolo(Ingrediente i);          // 'z','k','m',...        
+const char *ing_nome(Ingrediente i);             // "Carne", "Bacon", ...  
+int         ing_requer_preparo(Ingrediente i);   // 1 se precisa preparar  
+int         ing_perecivel(Ingrediente i);        // 1 se vence (heap)      
+int         ing_de_simbolo(char c);              // indice ou -1 se invalido 
 
 #endif

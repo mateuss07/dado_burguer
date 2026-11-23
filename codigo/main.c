@@ -14,21 +14,7 @@
 
 const char *g_caminho_historico = ARQ_HISTORICO_PADRAO;
 
-/* ---------------------------------------------------------------------------
- *  argc / argv em 3 linhas:
- *    argc = quantas "palavras" foram digitadas ao chamar o programa
- *    argv = essas palavras, como vetor de strings (argv[0] e o proprio .exe)
- *
- *    jogo.exe                                   -> argc = 1  (usa os padroes)
- *    jogo.exe pedidos_final.txt historico_final.txt
- *                                               -> argc = 3
- *                                                  argv[1] = pedidos_final.txt
- *                                                  argv[2] = historico_final.txt
- *
- *  O enunciado EXIGE que a versao final dos arquivos entre por argv (na
- *  apresentacao o professor roda com os nomes dele), entao isso continua
- *  funcionando. Mas no dia a dia voce nao precisa digitar nada.
- * ------------------------------------------------------------------------ */
+
 int main(int argc, char *argv[])
 {
     const char *arq_pedidos   = ARQ_PEDIDOS_PADRAO;

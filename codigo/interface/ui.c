@@ -1,10 +1,3 @@
-/* ==========================================================================
- *  ui.c  Interface grafica (raylib) do Dado Burger.
- *
- *  Modo imediato: cada quadro desenha a tela e le o mouse/teclado. Esta
- *  camada so conversa com o resto do programa pela "ponte" (ponte.h) e pelo
- *  relatorio (relatorio.h). Nenhuma estrutura de dados e usada aqui.
- * ========================================================================== */
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -183,7 +176,7 @@ static void descarregar_assets(void)
 }
 
 /* Uma camada do hamburguer: sprite (esticado no retangulo) se existir,
- * senao o retangulo colorido com o nome, como antes. */
+ senao o retangulo colorido com o nome, como antes. */
 static void desenha_camada(Texture2D t, int x, int y, int w, int h,
                            Color c, const char *nome, int tam)
 {

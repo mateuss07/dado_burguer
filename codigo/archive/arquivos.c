@@ -52,8 +52,8 @@ PedidoLido *pedidos_ler(const char *caminho, size_t *n)
         char *fim;
         long cod = strtol(l1, &fim, 10);
 
-        if (fim == l1 || *fim != '\0') { ignorados++; continue; }   /* nao e codigo */
-        if (!proxima_linha(f, l2, sizeof l2)) { ignorados++; break; } /* pedido cortado */
+        if (fim == l1 || *fim != '\0') { ignorados++; continue; }   // nao e codigo
+        if (!proxima_linha(f, l2, sizeof l2)) { ignorados++; break; } // pedido cortado
         if (!receita_valida(l2)) { ignorados++; continue; }
 
         if (cont == cap) {
@@ -80,7 +80,7 @@ PedidoLido *pedidos_ler(const char *caminho, size_t *n)
     return v;
 }
 
-/* ---------- Historico ---------- */
+/* Historico  */
 
 static int eh_inteiro(const char *s, int *out)
 {
@@ -94,14 +94,14 @@ static int eh_inteiro(const char *s, int *out)
 }
 
 /* Formato "nome pontos" (o nome pode ter espacos; vale o ultimo token).
- * Aceita tambem ';' ou ',' como separador. */
+/* Aceita tambem ';' ou ',' como separador. */
 static int parse_linha(const char *linha, char *nome, int *pontos)
 {
     const char *p = linha + strlen(linha);
     size_t len;
 
     while (p > linha && !strchr(" \t;,", p[-1])) p--;
-    if (p == linha) return 0;                    /* sem separador */
+    if (p == linha) return 0;                    // sem separador
     if (!eh_inteiro(p, pontos)) return 0;
 
     len = (size_t)(p - linha);
@@ -124,9 +124,9 @@ EntradaHistorico *historico_ler(const char *caminho, size_t *n)
     *n = 0;
     f = fopen(caminho, "r");
     if (!f) {
-        if (errno == ENOENT) {               /* primeira execucao: historico vazio */
+        if (errno == ENOENT) {               // primeira execucao: historico vazio
             v = malloc(sizeof *v);
-            return v;                        /* NULL so se faltar memoria */
+            return v;                        // NULL so se faltar memoria 
         }
         fprintf(stderr, "Erro: nao foi possivel abrir '%s': %s\n",
                 caminho, strerror(errno));
@@ -144,7 +144,7 @@ EntradaHistorico *historico_ler(const char *caminho, size_t *n)
             ok = 1;
             tem_pend = 0;
         } else if (tem_pend && eh_inteiro(linha, &pts)) {
-            /* alternativa: nome numa linha e pontuacao na seguinte */
+            // alternativa: nome numa linha e pontuacao na seguinte
             strcpy(nome, pend);
             ok = 1;
             tem_pend = 0;
@@ -182,7 +182,7 @@ int historico_anexar(const char *caminho, const char *nome, int pontos)
     int precisa_nl = 0;
 
     /* Se o arquivo ja existe e nao termina em '\n', completa a linha para
-     * nao colar a nova entrada na ultima. */
+     nao colar a nova entrada na ultima. */
     f = fopen(caminho, "rb");
     if (f) {
         if (fseek(f, -1, SEEK_END) == 0) {
@@ -192,7 +192,7 @@ int historico_anexar(const char *caminho, const char *nome, int pontos)
         fclose(f);
     }
 
-    f = fopen(caminho, "a");              /* append: nada anterior e perdido */
+    f = fopen(caminho, "a");              // append: nada anterior e perdido
     if (!f) {
         fprintf(stderr, "Erro ao gravar '%s': %s\n", caminho, strerror(errno));
         return -1;

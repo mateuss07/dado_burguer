@@ -15,11 +15,11 @@ typedef struct {
     char receita[MAX_RECEITA + 1];   /* simbolos de baixo para cima, ex. "nkmpz" */
 } PedidoLido;
 
-/* Le TODO o arquivo para um vetor alocado dinamicamente (o tamanho nao e
+/* Le todo o arquivo para um vetor alocado dinamicamente (o tamanho nao e
  * assumido). Retorna NULL em erro (mensagem em stderr). Quem chama faz free(). */
 PedidoLido *pedidos_ler(const char *caminho, size_t *n);
 
-/* ---- Historico (nome + pontuacao) ---- */
+/* Historico (nome + pontuacao) */
 typedef struct {
     char nome[MAX_NOME + 1];
     int  pontos;

@@ -1,17 +1,15 @@
 #ifndef PONTE_H
 #define PONTE_H
 
-/* ==========================================================================
+/* 
  *  PONTE  entre a interface (ui.c, raylib) e as estruturas de dados do grupo
- * ==========================================================================
+ *
  *  A interface NAO conhece AVL, hash, heap, pilha, fila nem listas. Ela so:
  *    - desenha o que estiver em EstadoVisual (um "retrato" do jogo);
  *    - avisa o que o jogador clicou (preparar / adicionar / remover).
  *
- *  Tudo abaixo e IMPLEMENTADO PELO GRUPO (ver jogo.c, que traz so
- *  esqueletos com TODO). E la que entram o codigo das aulas, a logica de
- *  turnos/paciencia/validade e a contagem das metricas.
- * ========================================================================== */
+ *  
+ **/
 
 #include <stddef.h>
 #include "ingredientes.h"
