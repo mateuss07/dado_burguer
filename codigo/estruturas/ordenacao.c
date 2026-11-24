@@ -95,8 +95,8 @@ EntradaHistorico *ordenarHistorico(
     }
 
     /*
-     * A alocação e a cópia ficam fora do cronômetro.
-     * Somente o Merge Sort é medido.
+     A alocação e a cópia ficam fora do cronômetro.
+     Somente o Merge Sort é medido.
      */
 
     timer_iniciar(&timer);
