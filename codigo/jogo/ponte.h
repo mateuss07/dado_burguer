@@ -62,8 +62,7 @@ int jogo_carregar_historico(const EntradaHistorico *v, size_t n);
 
 /* ---------- Partida ---------- */
 
-/* Monta a fila de clientes, zera pilha/heaps/hash-stats da partida, etc.
- * Retorna 1 em sucesso. */
+
 int  jogo_iniciar_partida(void);
 
 /* Preenche *e com o retrato atual. Chamada TODO quadro; deve ser barata
