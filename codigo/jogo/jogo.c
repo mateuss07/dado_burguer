@@ -16,7 +16,7 @@
 #include "medicao/timer.h"
 
 #define PACIENCIA_MAXIMA    15   // turnos do cliente da frente
-#define NUM_CLIENTES         8   // clientes por partida
+#define NUM_CLIENTES         7   // clientes por partida
 #define VALIDADE_CARNE       3   // turnos ate vencer (perecivel)
 #define VALIDADE_OVO         2
 #define VALIDADE_BACON       3
@@ -149,16 +149,6 @@ int jogo_carregar_pedidos(const PedidoLido *v, size_t n)
     return 1;
 }
 
-/*
-int jogo_carregar_historico(const EntradaHistorico *v, size_t n)
-{
-    (void)v;
-    ListaContDin *l = listaCont_criar();
-    
-    g_met.hist_entradas = (long)n;  
-    return 1;
-}
-*/
 
 static const char* sortear_pedido(int *cod)
 {
@@ -318,7 +308,7 @@ void jogo_liberar()
     estoque_liberar();
 }
 
-ResultadoAcao todo(const char *txt)    /* so para os TODOs: pode apagar */
+ResultadoAcao todo(const char *txt)    // so para os TODOs: pode apagar 
 {
     ResultadoAcao r;
     r.ok = 0;

@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include "metricas.h"
 
-/* Gera o texto do Relatorio de Desempenho (mesmo formato do Apendice B).
+/* Gera o texto do Relatorio de Desempenho.
  * So inclui as secoes cujos dados ja estao validos em *m.
  * Retorna o numero de caracteres escritos em buf. */
 size_t relatorio_formatar(const Metricas *m, char *buf, size_t cap);

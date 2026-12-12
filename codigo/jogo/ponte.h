@@ -1,16 +1,6 @@
 #ifndef PONTE_H
 #define PONTE_H
 
-/* 
- *  PONTE  entre a interface (ui.c, raylib) e as estruturas de dados do grupo
- *
- *  A interface NAO conhece AVL, hash, heap, pilha, fila nem listas. Ela so:
- *    - desenha o que estiver em EstadoVisual (um "retrato" do jogo);
- *    - avisa o que o jogador clicou (preparar / adicionar / remover).
- *
- *  
- **/
-
 #include <stddef.h>
 #include "ingredientes.h"
 #include "arquivos.h"
@@ -25,31 +15,31 @@ typedef enum {
     PARTIDA_DESISTENCIA
 } SituacaoPartida;
 
-/* Retrato do jogo para desenhar. Todos os vetores de simbolos sao strings C
- * escritas DE BAIXO PARA CIMA (o pao de baixo nunca aparece: ja esta no prato). */
+// Retrato do jogo para desenhar. Todos os vetores de simbolos sao strings C
+ 
 typedef struct {
     SituacaoPartida situacao;
     int  turno_atual;
-    int  pontuacao;                 /* clientes atendidos ate agora        */
-    int  clientes_total;            /* total da partida                    */
+    int  pontuacao;                 // clientes atendidos ate agora        
+    int  clientes_total;            // total da partida                    
     int  clientes_atendidos;
-    int  clientes_na_fila;          /* esperando, INCLUINDO o da frente    */
-    int  paciencia_atual;           /* do cliente da frente (turnos)       */
+    int  clientes_na_fila;          // esperando, INCLUINDO o da frente    
+    int  paciencia_atual;           // do cliente da frente (turnos)       
     int  paciencia_maxima;
-    int  codigo_pedido;             /* pedido do cliente da frente         */
-    char receita[MAX_RECEITA + 1];  /* ex.: "nkmpz"                        */
-    char montado[MAX_MONTADO + 1];  /* conteudo atual da pilha, ex.: "nk"  */
-    int  estoque[NUM_ING];          /* -1 = ilimitado; senao quantidade    */
-    int  validade_topo[NUM_ING];    /* turnos ate a proxima unidade vencer;
-                                       -1 se nao for perecivel ou vazio    */
+    int  codigo_pedido;             // pedido do cliente da frente         
+    char receita[MAX_RECEITA + 1];  // ex.: "nkmpz"                        
+    char montado[MAX_MONTADO + 1];  // conteudo atual da pilha, ex.: "nk"  
+    int  estoque[NUM_ING];          // -1 = ilimitado; senao quantidade    
+    int  validade_topo[NUM_ING];    // turnos ate a proxima unidade vencer;
+
 } EstadoVisual;
 
 typedef struct {
-    int  ok;                        /* 1 = acao realizada (gastou um turno) */
-    char mensagem[128];             /* feedback exibido ao jogador          */
+    int  ok;                        // 1 = acao realizada (gastou um turno) 
+    char mensagem[128];             // feedback exibido ao jogador          
 } ResultadoAcao;
 
-/* ---------- Carga inicial (chamadas por main, antes do menu) ---------- */
+//Carga inicial (chamadas por main, antes do menu)
 
 /* Insere os pedidos na AVL e PREENCHE em g_met: avl_nos, avl_altura,
  * avl_rotacoes e avl_tempo_carga (cronometre so as insercoes, com timer.h).
@@ -60,8 +50,8 @@ int jogo_carregar_pedidos(const PedidoLido *v, size_t n);
  * g_met.hist_entradas. Retorna 1 em sucesso. */
 int jogo_carregar_historico(const EntradaHistorico *v, size_t n);
 
-/* ---------- Partida ---------- */
 
+// Partida
 
 int  jogo_iniciar_partida(void);
 
@@ -75,30 +65,23 @@ ResultadoAcao jogo_preparar(Ingrediente ing);
 ResultadoAcao jogo_adicionar(Ingrediente ing);
 ResultadoAcao jogo_remover_topo(void);
 
-/* Saida voluntaria: a proxima jogo_estado() deve devolver PARTIDA_DESISTENCIA. */
+
 void jogo_desistir(void);
 
-/* Chamada UMA vez quando a partida termina (vitoria, derrota ou desistencia).
- * O grupo deve: acrescentar (nome, pontuacao) a lista contigua, chamar
- * historico_anexar(g_caminho_historico, nome, pontuacao) e preencher em g_met
- * as metricas da partida (avl_buscas, avl_comparacoes, avl_tempo_buscas,
- * hash_m, hash_n, hash_hits, hash_misses, hash_colisoes).
- * (A interface liga g_met.partida_valida e regrava medicoes.log depois.) */
 void jogo_encerrar_partida(const char *nome, int pontuacao);
 
-/* ---------- Historico ---------- */
 
-/* Ordena UMA COPIA do historico (a lista original e o arquivo nao mudam),
- * cronometrando so o algoritmo (a copia fica fora do intervalo). Preenche
- * g_met.ord_algoritmo, ord_tamanho, ord_valida[modo], ord_tempo[modo].
- * Retorna 1 em sucesso. */
+
+// Historico
+
+
 int  historico_ordenar(ModoOrdenacao modo);
 
-/* Tamanho da copia ordenada e acesso por indice (O(1)) a ela. */
+// Tamanho da copia ordenada e acesso por indice (O(1)) a ela.
 int  historico_tamanho(void);
 int  historico_obter(int i, char *nome, size_t cap, int *pontos);
 
-/* Libera tudo (AVL, lista, copia ordenada...). Chamada antes de sair. */
+// Libera tudo (AVL, lista, copia ordenada...). Chamada antes de sair.
 void jogo_liberar(void);
 
 #endif

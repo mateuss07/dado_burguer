@@ -3,7 +3,7 @@
 #include <string.h>
 #include "relatorio.h"
 
-Metricas g_met;   /* zerado por ser global */
+Metricas g_met;   // zerado por ser global 
 
 static void add(char *buf, size_t cap, size_t *pos, const char *fmt, ...)
 {
@@ -41,7 +41,7 @@ size_t relatorio_formatar(const Metricas *m, char *buf, size_t cap)
     }
 
     if (m->partida_valida) {
-        /* Media por busca; 0 se nao houve nenhuma busca (convencao 5.1). */
+        // Media por busca; 0 se nao houve nenhuma busca
         if (m->avl_buscas > 0)
             media = (double)m->avl_comparacoes / (double)m->avl_buscas;
 

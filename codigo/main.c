@@ -7,8 +7,7 @@
 #include "ponte.h"
 #include "ui.h"
 
-/* Arquivos usados quando o programa e aberto SEM argumentos
- * (clicando em Run / F5 / make run). Relativos a pasta do projeto. */
+// Arquivos usados quando o programa e aberto SEM argumentos
 #define ARQ_PEDIDOS_PADRAO   "dados/pedidos.txt"
 #define ARQ_HISTORICO_PADRAO "dados/historico.txt"
 
@@ -23,19 +22,19 @@ int main(int argc, char *argv[])
     EntradaHistorico *hist;
     size_t np = 0, nh = 0;
 
-    if (argc >= 3) {                       /* nomes passados na linha de comando */
+    if (argc >= 3) {                       // nomes passados na linha de comando
         arq_pedidos   = argv[1];
         arq_historico = argv[2];
-    } else if (argc == 2) {                /* so um nome: ambiguo, avisa */
+    } else if (argc == 2) {                // so um nome: ambiguo, avisa 
         fprintf(stderr, "Uso: %s [pedidos] [historico]\n"
                         "(sem argumentos usa %s e %s)\n",
                 argv[0], ARQ_PEDIDOS_PADRAO, ARQ_HISTORICO_PADRAO);
         return 1;
     }
     g_caminho_historico = arq_historico;
-    srand((unsigned)time(NULL));          /* semente unica para os sorteios */
+    srand((unsigned)time(NULL));          // semente unica para os sorteios
 
-    /* --- Carga inicial: ANTES de abrir o menu (4.1 e 4.2) --- */
+    //Carga inicial: ANTES de abrir o menu
     pedidos = pedidos_ler(arq_pedidos, &np);
     if (!pedidos) return 1;
     hist = historico_ler(arq_historico, &nh);
@@ -51,11 +50,11 @@ int main(int argc, char *argv[])
     }
 
 
-    free(pedidos);   /* a ponte ja copiou o que precisava */
+    free(pedidos);   // a ponte ja copiou o que precisava
     free(hist);
 
     g_met.carga_valida = 1;
-    log_atualizar(&g_met);                /* cria medicoes.log */
+    log_atualizar(&g_met);                // cria medicoes.log 
     printf("Carga concluida: %zu pedidos, %zu entradas de historico.\n", np, nh);
 
     ui_executar();
